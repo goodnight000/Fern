@@ -1,0 +1,8 @@
+# Fern Monorepo Workspace Configuration
+# Defines which directories contain packages in this monorepo
+
+packages:
+  # Application packages
+  - 'apps/*'
+  # Shared library packages
+  - 'packages/*'

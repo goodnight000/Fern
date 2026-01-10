@@ -1,0 +1,14 @@
+# Default owners
+* @your-username
+
+# Web app
+/apps/web/ @your-username
+
+# Mobile app
+/apps/mobile/ @your-username
+
+# Shared packages
+/packages/ @your-username
+
+# Database
+/supabase/ @your-username
