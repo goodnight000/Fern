@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Clock } from 'lucide-react';
+import { Calendar, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Task } from '@fern/shared';
@@ -24,6 +24,10 @@ export interface NoiseTaskCardProps extends React.HTMLAttributes<HTMLDivElement>
    * Whether the card is in a loading state.
    */
   isLoading?: boolean;
+  /**
+   * Tab index for keyboard navigation.
+   */
+  tabIndex?: number;
 }
 
 /**
@@ -78,14 +82,16 @@ function formatDueDate(dueDate: string | null): { text: string; isOverdue: boole
  * ```
  */
 const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
-  ({ className, task, onComplete, onTaskClick, isLoading = false, ...props }, ref) => {
+  ({ className, task, onComplete, onTaskClick, isLoading = false, tabIndex, ...props }, ref) => {
     const isCompleted = task.completed_at !== null;
     const dueInfo = formatDueDate(task.due_date);
     const estimatedTime = formatEstimatedTime(task.estimated_minutes);
 
     const handleCheckboxChange = React.useCallback(
-      (checked: boolean) => {
-        onComplete?.(task.id, checked);
+      (checked: boolean | 'indeterminate') => {
+        if (typeof checked === 'boolean') {
+          onComplete?.(task.id, checked);
+        }
       },
       [task.id, onComplete]
     );
@@ -93,7 +99,8 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
     const handleCardClick = React.useCallback(
       (e: React.MouseEvent<HTMLDivElement>) => {
         // Don't trigger card click if clicking on the checkbox
-        if ((e.target as HTMLElement).closest('[role="checkbox"]')) {
+        if ((e.target as HTMLElement).closest('[role="checkbox"]') ||
+            (e.target as HTMLElement).closest('[data-checkbox]')) {
           return;
         }
         onTaskClick?.(task);
@@ -111,18 +118,27 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
       [task, onTaskClick]
     );
 
+    // Prevent checkbox click from bubbling to card
+    const handleCheckboxContainerClick = React.useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation();
+      },
+      []
+    );
+
     return (
-      <div
+      <article
         ref={ref}
-        role={onTaskClick ? 'button' : undefined}
-        tabIndex={onTaskClick ? 0 : undefined}
+        role="listitem"
+        tabIndex={onTaskClick ? (tabIndex ?? 0) : undefined}
         onClick={handleCardClick}
         onKeyDown={onTaskClick ? handleKeyDown : undefined}
+        aria-label={`Task: ${task.title}${isCompleted ? ', completed' : ''}${dueInfo ? `, due ${dueInfo.text}` : ''}`}
         className={cn(
           // Base noise-card styles from design system
-          'relative',
+          'relative group',
           'rounded-xl', // --radius-lg = 12px
-          'p-4', // 16px padding
+          'p-4', // 16px padding (--card-padding-md)
           'opacity-80 hover:opacity-100',
           // Noise colors from CSS variables
           'bg-[var(--noise-bg)]',
@@ -131,6 +147,9 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
           'hover:border-[var(--border-interactive)]',
           // Transitions
           'transition-all duration-150 ease-out',
+          // Focus states for accessibility
+          'outline-none',
+          onTaskClick && 'focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]',
           // Interactive styles
           onTaskClick && 'cursor-pointer',
           // Loading state
@@ -143,7 +162,11 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
       >
         <div className="flex items-start gap-3">
           {/* Checkbox */}
-          <div className="flex-shrink-0 pt-0.5">
+          <div
+            data-checkbox
+            onClick={handleCheckboxContainerClick}
+            className="flex-shrink-0 pt-0.5"
+          >
             <Checkbox
               checked={isCompleted}
               onCheckedChange={handleCheckboxChange}
@@ -153,7 +176,9 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
                 'h-4 w-4',
                 'border-[var(--noise-border)]',
                 'data-[state=checked]:bg-[var(--noise-accent)]',
-                'data-[state=checked]:border-[var(--noise-accent)]'
+                'data-[state=checked]:border-[var(--noise-accent)]',
+                'focus-visible:ring-[var(--noise-accent)]',
+                'transition-colors duration-150'
               )}
             />
           </div>
@@ -197,15 +222,23 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
                         ? 'text-[var(--error-text)]'
                         : 'text-[var(--text-muted)]'
                     )}
+                    aria-label={`Due: ${dueInfo.text}${dueInfo.isOverdue ? ', overdue' : ''}`}
                   >
-                    <Clock className="h-3 w-3" />
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
                     {dueInfo.text}
                   </span>
                 )}
 
                 {/* Estimated Time */}
                 {estimatedTime && (
-                  <span className="text-[11px] text-[var(--text-subtle)]">
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      'text-[11px] text-[var(--text-subtle)]'
+                    )}
+                    aria-label={`Estimated time: ${estimatedTime}`}
+                  >
+                    <Clock className="h-3 w-3" aria-hidden="true" />
                     {estimatedTime}
                   </span>
                 )}
@@ -213,7 +246,7 @@ const NoiseTaskCard = React.forwardRef<HTMLDivElement, NoiseTaskCardProps>(
             )}
           </div>
         </div>
-      </div>
+      </article>
     );
   }
 );

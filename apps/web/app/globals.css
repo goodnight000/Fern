@@ -350,9 +350,10 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Focus visible styles */
+  /* Focus visible styles - enhanced for better accessibility */
   :focus-visible {
-    outline: none;
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
     box-shadow: var(--shadow-glow);
   }
 
@@ -797,6 +798,78 @@
 
 .safe-area-inset-top {
   padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root,
+  [data-theme="dark"] {
+    /* Enhanced contrast for borders */
+    --border-subtle: #3A3A48;
+    --border-default: #4A4A5C;
+    --border-strong: #6A6A7C;
+    --border-interactive: #8A8A9C;
+
+    /* Enhanced text contrast */
+    --text-primary: #FFFFFF;
+    --text-secondary: #D4D4D8;
+    --text-muted: #A1A1AA;
+
+    /* Stronger accent colors */
+    --accent-primary: #A78BFA;
+    --accent-primary-hover: #C4B5FD;
+
+    /* Focus ring enhancement */
+    --shadow-glow: 0 0 0 4px rgba(167, 139, 250, 0.4);
+
+    /* Signal/Noise contrast */
+    --signal-border: #6D5DD3;
+    --signal-text: #FFFFFF;
+    --noise-border: #4A4A5C;
+    --noise-text: #B4B4C4;
+
+    /* Status colors with enhanced contrast */
+    --success-text: #86EFAC;
+    --warning-text: #FDE047;
+    --error-text: #FCA5A5;
+  }
+
+  [data-theme="light"] {
+    /* Enhanced contrast for light mode borders */
+    --border-subtle: #C4C4C2;
+    --border-default: #A4A4A2;
+    --border-strong: #848482;
+    --border-interactive: #646462;
+
+    /* Enhanced text contrast */
+    --text-primary: #000000;
+    --text-secondary: #2A2A30;
+    --text-muted: #525258;
+
+    /* Stronger accent colors for light mode */
+    --accent-primary: #4C3BC7;
+    --accent-primary-hover: #3C2BA7;
+
+    /* Status colors with enhanced contrast */
+    --success-text: #14532D;
+    --warning-text: #713F12;
+    --error-text: #7F1D1D;
+  }
+
+  /* Enhanced focus indicators */
+  :focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  /* Ensure minimum contrast for interactive elements */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    border-width: 2px;
+  }
 }
 
 /* Reduced motion preference */

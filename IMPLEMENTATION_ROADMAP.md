@@ -26,6 +26,147 @@
 16. [Test Strategy Summary](#test-strategy-summary)
 17. [Risk Mitigation](#risk-mitigation)
 18. [Success Criteria](#success-criteria)
+19. [CLAUDE.md Maintenance](#claudemd-maintenance)
+20. [Available Agents & MCP Servers](#available-agents--mcp-servers)
+
+---
+
+## CLAUDE.md Maintenance
+
+### Purpose
+
+The `CLAUDE.md` file serves as the primary context document for AI agents working on this codebase. Since LLMs are stateless, this file is automatically loaded at the start of every session and must be kept current to ensure agents have accurate context.
+
+### Update Requirements
+
+**After completing each phase**, the implementing agent MUST update `CLAUDE.md` with:
+
+1. **Current Development Phase**: Update the phase number, name, and focus area
+2. **New Patterns**: Document any new architectural patterns or conventions introduced
+3. **New Key Files**: Add important new directories or files that future agents should know about
+4. **Command Changes**: Update any new or modified commands
+5. **Last Updated Date**: Always update the date
+
+### What to Include in Updates
+
+| Include | Exclude |
+|---------|---------|
+| Universal patterns that apply to most tasks | Task-specific instructions |
+| New key directories or file locations | Detailed implementation notes |
+| Changed commands or workflows | Code snippets (use file:line references) |
+| Critical dependencies or requirements | Style guide rules (use linters instead) |
+
+### CLAUDE.md Update Checklist (Per Phase)
+
+```markdown
+- [ ] Updated "Current Development Phase" section
+- [ ] Added any new key directories to "Project Structure"
+- [ ] Updated "Key Patterns" if new conventions were established
+- [ ] Added references to new critical documentation
+- [ ] Updated "Last Updated" date
+- [ ] Verified file is under 100 lines (use progressive disclosure)
+```
+
+### Progressive Disclosure Pattern
+
+Keep `CLAUDE.md` concise (under 100 lines). For detailed documentation, create files in an `agent_docs/` directory and reference them:
+
+```
+agent_docs/
+  ├── security-patterns.md      # Security implementation details
+  ├── api-conventions.md        # API design patterns
+  ├── testing-guide.md          # Testing strategies
+  └── ai-agent-pipeline.md      # AI/LLM integration details
+```
+
+Reference these in CLAUDE.md: "For security patterns, see `agent_docs/security-patterns.md`"
+
+---
+
+## Available Agents & MCP Servers
+
+### Specialized Agents (via Task tool)
+
+Use these agents by specifying `subagent_type` in the Task tool. Choose the most specific agent for your task.
+
+| Category | Agent | Use For |
+|----------|-------|---------|
+| **Architecture** | `backend-development:backend-architect` | API design, microservices, distributed systems |
+| | `code-review-ai:architect-review` | System design reviews, architectural decisions |
+| | `database-design:database-architect` | Database schema, technology selection |
+| **Frontend** | `frontend-mobile-development:frontend-developer` | React components, Next.js, state management |
+| | `frontend-mobile-development:mobile-developer` | React Native, Expo, mobile patterns |
+| | `accessibility-compliance:ui-visual-validator` | UI verification, visual testing |
+| **Backend** | `backend-api-security:backend-security-coder` | Secure backend code, input validation |
+| | `database-design:sql-pro` | SQL optimization, complex queries |
+| | `data-engineering:data-engineer` | Data pipelines, ETL, analytics |
+| **AI/LLM** | `llm-application-dev:ai-engineer` | LLM apps, RAG, agent orchestration |
+| | `llm-application-dev:prompt-engineer` | Prompt optimization, system prompts |
+| | `llm-application-dev:vector-database-engineer` | Vector search, embeddings |
+| **Security** | `security-scanning:security-auditor` | Security audits, DevSecOps, compliance |
+| | `security-scanning:threat-modeling-expert` | Threat modeling, attack trees |
+| | `backend-api-security:backend-security-coder` | Secure coding practices |
+| **Code Quality** | `code-documentation:code-reviewer` | Code review, static analysis |
+| | `code-refactoring:legacy-modernizer` | Refactoring, tech debt |
+| | `codebase-cleanup:test-automator` | Test automation, quality engineering |
+| **DevOps** | `full-stack-orchestration:deployment-engineer` | CI/CD, GitOps, deployment |
+| | `full-stack-orchestration:performance-engineer` | Observability, optimization |
+| **Debugging** | `error-debugging:debugger` | Error investigation, debugging |
+| | `error-debugging:error-detective` | Log analysis, root cause analysis |
+| **Feature Development** | `feature-dev:code-architect` | Feature architecture, implementation plans |
+| | `feature-dev:code-explorer` | Codebase analysis, pattern discovery |
+| | `feature-dev:code-reviewer` | Code review for bugs and issues |
+| **Exploration** | `Explore` | Quick codebase exploration, file finding |
+| | `Plan` | Implementation planning, architecture design |
+
+### Available Skills (via Skill tool)
+
+| Category | Skill | Use For |
+|----------|-------|---------|
+| **UI/UX** | `/frontend-design:frontend-design` | Creating polished frontend components |
+| | `/ui-ux-pro-max` | Advanced UI design, 50+ styles, accessibility |
+| **Database** | `/database-design:postgresql` | PostgreSQL schema design, best practices |
+| | `/developer-essentials:sql-optimization-patterns` | Query optimization, indexing |
+| **API** | `/backend-development:api-design-principles` | REST/GraphQL API design |
+| | `/backend-development:microservices-patterns` | Microservices architecture |
+| **Security** | `/security-scanning:security-sast` | Static security analysis |
+| | `/developer-essentials:auth-implementation-patterns` | Auth patterns, JWT, OAuth2 |
+| **Testing** | `/developer-essentials:e2e-testing-patterns` | E2E testing with Playwright/Cypress |
+| | `/javascript-typescript:javascript-testing-patterns` | Unit/integration testing |
+| **TypeScript** | `/javascript-typescript:typescript-advanced-types` | Advanced TypeScript patterns |
+| | `/javascript-typescript:modern-javascript-patterns` | ES6+, async patterns |
+| **React** | `/frontend-mobile-development:nextjs-app-router-patterns` | Next.js 14+ patterns |
+| | `/frontend-mobile-development:react-state-management` | State management patterns |
+| | `/frontend-mobile-development:tailwind-design-system` | Tailwind design systems |
+| **Mobile** | `/frontend-mobile-development:react-native-architecture` | React Native patterns |
+| **AI/LLM** | `/llm-application-dev:prompt-engineering-patterns` | Prompt engineering |
+| | `/llm-application-dev:rag-implementation` | RAG systems, vector search |
+| | `/llm-application-dev:embedding-strategies` | Embedding selection, chunking |
+| **Accessibility** | `/accessibility-compliance:wcag-audit-patterns` | WCAG compliance audits |
+| | `/accessibility-compliance:screen-reader-testing` | Screen reader testing |
+| **Code Review** | `/code-review:code-review` | PR code review |
+| **Monorepo** | `/developer-essentials:monorepo-management` | Turborepo/Nx management |
+| | `/developer-essentials:turborepo-caching` | Build optimization |
+
+### MCP Servers
+
+| Server | Tools | Use For |
+|--------|-------|---------|
+| **context7** | `resolve-library-id`, `query-docs` | Fetching up-to-date library documentation |
+| **shadcn** | `search_items_in_registries`, `view_items_in_registries`, `get_add_command_for_items` | Finding and installing shadcn/ui components |
+
+**Using context7 for Documentation:**
+```
+1. First: mcp__context7__resolve-library-id to find the library ID
+2. Then: mcp__context7__query-docs with the library ID to get docs
+```
+
+**Using shadcn for Components:**
+```
+1. Search: mcp__shadcn__search_items_in_registries with query
+2. View: mcp__shadcn__view_items_in_registries to see component details
+3. Add: mcp__shadcn__get_add_command_for_items to get install command
+```
 
 ---
 
@@ -181,19 +322,28 @@ Phase 8            Phase 9            Phase 11
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Scaffold monorepo structure | Initial project setup |
-| `claude-code` | Generate TypeScript types | Schema definition |
-| `claude-code` | Write SQL migrations | Database schema creation |
-| `claude-code` | Configure CI/CD pipelines | GitHub Actions setup |
+| `database-design:database-architect` | Design database schema and technology selection | Schema planning |
+| `backend-development:backend-architect` | Design API structure and patterns | API architecture |
+| `full-stack-orchestration:deployment-engineer` | Configure CI/CD pipelines and deployment | GitHub Actions, Vercel setup |
+| `security-scanning:security-auditor` | Review security of infrastructure setup | Before first deploy |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/code-review` | Review infrastructure setup | After completing scaffold |
-| `/security-sast` | Scan initial codebase | Before first deploy |
-| `/monorepo-management` | Configure Turborepo | During monorepo setup |
-| `/turborepo-caching` | Optimize build caching | After monorepo structure complete |
+| `/developer-essentials:monorepo-management` | Configure Turborepo workspaces | During monorepo setup |
+| `/developer-essentials:turborepo-caching` | Optimize build caching | After monorepo structure complete |
+| `/database-design:postgresql` | PostgreSQL schema best practices | Database migration creation |
+| `/security-scanning:security-sast` | Static security analysis | Before first deploy |
+| `/code-review:code-review` | Review infrastructure setup | After completing scaffold |
+| `/developer-essentials:auth-implementation-patterns` | Auth flow implementation | Supabase Auth setup |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `shadcn` | Find and install UI components | Setting up component library |
+| `context7` | Get Supabase, Next.js documentation | When implementing integrations |
 
 ### Tests to Create
 
@@ -219,6 +369,7 @@ Phase 8            Phase 9            Phase 11
 - [ ] Vercel preview deployments work
 - [ ] TypeScript strict mode enabled with no errors
 - [ ] ESLint and Prettier configured and passing
+- [ ] **CLAUDE.md updated** with Phase 1 completion status and any new patterns
 
 ### Blockers/Dependencies
 
@@ -342,19 +493,27 @@ fern/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Generate API route handlers | For each endpoint |
-| `claude-code` | Write SQL migrations | Schema changes |
-| `claude-code` | Create Zod schemas | Validation layer |
-| `claude-code` | Generate TypeScript types | From database schema |
+| `database-design:database-architect` | Design schema, relationships, indexes | Schema planning |
+| `database-design:sql-pro` | Write optimized SQL migrations | Complex queries, functions |
+| `backend-development:backend-architect` | API route structure and patterns | API design |
+| `backend-api-security:backend-security-coder` | Secure input validation, RLS policies | Security implementation |
+| `feature-dev:code-architect` | Design API implementation structure | Before coding endpoints |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/postgresql` | Database schema design | When creating tables |
-| `/api-design-principles` | REST API patterns | When designing endpoints |
-| `/sql-optimization-patterns` | Query optimization | Index creation |
-| `/typescript-advanced-types` | Type generation | Creating shared types |
+| `/database-design:postgresql` | PostgreSQL schema best practices | When creating tables |
+| `/backend-development:api-design-principles` | REST API patterns | When designing endpoints |
+| `/developer-essentials:sql-optimization-patterns` | Query and index optimization | Index creation, complex queries |
+| `/javascript-typescript:typescript-advanced-types` | Type generation patterns | Creating shared types |
+| `/developer-essentials:error-handling-patterns` | API error handling | Consistent error responses |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Supabase RLS, Zod documentation | When implementing validation and security |
 
 ### Tests to Create
 
@@ -390,6 +549,7 @@ fern/
 - [ ] Rate limiting configured on endpoints
 - [ ] API documentation generated (OpenAPI/Swagger)
 - [ ] All integration tests passing
+- [ ] **CLAUDE.md updated** with Phase 2 completion status, API patterns, and schema conventions
 
 ### Blockers/Dependencies
 
@@ -486,20 +646,29 @@ supabase/migrations/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Generate React components | UI development |
-| `claude-code` | Implement Zustand stores | State management |
-| `claude-code` | Configure TanStack Query | Data fetching |
-| `claude-code` | Style with Tailwind | Component styling |
+| `frontend-mobile-development:frontend-developer` | Build React components, state management | All UI development |
+| `accessibility-compliance:ui-visual-validator` | Verify UI meets design specs | After component creation |
+| `feature-dev:code-architect` | Design component architecture | Before major features |
+| `code-documentation:code-reviewer` | Review component patterns | Before phase completion |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/frontend-design` | Create polished UI components | Every component |
-| `/react-state-management` | Configure Zustand, React Query | State setup |
-| `/tailwind-design-system` | Build design tokens, components | Theme system |
-| `/nextjs-app-router-patterns` | Server/client component patterns | Page structure |
-| `/accessibility-compliance:wcag-audit-patterns` | Ensure WCAG compliance | After UI complete |
+| `/frontend-design:frontend-design` | Create polished, distinctive UI | Every component |
+| `/ui-ux-pro-max` | Advanced styling, animations, accessibility | Complex UI elements |
+| `/frontend-mobile-development:react-state-management` | Configure Zustand, React Query | State setup |
+| `/frontend-mobile-development:tailwind-design-system` | Build design tokens, components | Theme system |
+| `/frontend-mobile-development:nextjs-app-router-patterns` | Server/client component patterns | Page structure |
+| `/accessibility-compliance:wcag-audit-patterns` | WCAG 2.2 compliance audit | After UI complete |
+| `/developer-essentials:e2e-testing-patterns` | E2E testing setup | Testing UI flows |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `shadcn` | Find and install UI components | For every new component |
+| `context7` | Get React, Next.js, Tailwind documentation | When implementing patterns |
 
 ### Tests to Create
 
@@ -541,6 +710,7 @@ supabase/migrations/
 - [ ] Error states display appropriately
 - [ ] All E2E tests passing
 - [ ] Lighthouse accessibility score > 90
+- [ ] **CLAUDE.md updated** with Phase 3 completion, component patterns, and UI conventions
 
 ### Blockers/Dependencies
 
@@ -607,6 +777,231 @@ apps/web/
 
 ---
 
+## Phase 3.5: Premium UI Polish & Visual Design
+
+**Duration:** 2 weeks (Weeks 7.5-8.5)
+**Goal:** Transform the functional UI into a premium, immersive experience with sophisticated animations, visual depth, and distinctive design elements that make Fern feel like a high-end product.
+
+> **CRITICAL INSTRUCTION:** This phase is entirely focused on visual design and user experience. Every component modification MUST use the `/ui-ux-pro-max` skill and `/frontend-design:frontend-design` skill. The goal is to create a UI that feels premium, polished, and distinctively "Fern" - not generic or AI-generated looking.
+
+### Design Philosophy
+
+Before implementing, internalize these principles:
+
+1. **Subtle Sophistication** - Premium apps don't scream for attention. Use refined animations, elegant transitions, and understated luxury.
+2. **Purposeful Motion** - Every animation should have meaning. Micro-interactions should provide feedback and delight.
+3. **Visual Hierarchy Through Depth** - Use shadows, blur, gradients, and layering to create a sense of depth and space.
+4. **Consistent Personality** - Fern should feel calm, intelligent, and supportive - like a wise friend, not a sterile tool.
+5. **Dark Mode Excellence** - Dark mode is primary. Make it feel like a premium experience, not just inverted colors.
+
+### Deliverables
+
+#### Week 7.5: Foundation Polish & Micro-interactions
+
+| Deliverable | Description | Files to Modify |
+|-------------|-------------|-----------------|
+| Enhanced color system | Richer gradients, ambient glows, glass morphism effects | `apps/web/app/globals.css` |
+| Premium shadows | Layered shadow system with color-tinted shadows | `apps/web/app/globals.css` |
+| Page transitions | Smooth fade/slide transitions between routes | `apps/web/app/(dashboard)/layout.tsx` |
+| Button micro-interactions | Hover scales, press states, ripple effects | `apps/web/components/ui/button.tsx` |
+| Input focus animations | Glowing borders, floating labels, smooth focus rings | `apps/web/components/ui/input.tsx` |
+| Card hover effects | Subtle lift, border glow, background shift | `apps/web/components/ui/card.tsx` |
+| Loading skeletons | Shimmer animations with gradient waves | `apps/web/components/ui/skeleton.tsx` |
+| Toast notifications | Slide-in animations, progress bars, icon animations | `apps/web/components/ui/toast.tsx` |
+
+#### Week 8: Component Visual Upgrades
+
+| Deliverable | Description | Files to Modify |
+|-------------|-------------|-----------------|
+| Signal task card redesign | Glassmorphism, animated borders, completion confetti | `apps/web/components/tasks/SignalTaskCard.tsx` |
+| Noise drawer polish | Smooth accordion, staggered item animations | `apps/web/components/tasks/NoiseDrawer.tsx` |
+| Progress indicator upgrade | Animated circular progress, particle effects on completion | `apps/web/components/tasks/DailyProgress.tsx` |
+| Quick capture redesign | Floating input, expanding animation, tag previews | `apps/web/components/tasks/QuickCapture.tsx` |
+| Completion celebration | Confetti burst, satisfying sound option, streak indicators | `apps/web/components/tasks/CompletionAnimation.tsx` |
+| Goal card visual upgrade | Progress bar animations, status glow effects, hover states | `apps/web/components/goals/GoalCard.tsx` |
+| Horizon tabs redesign | Animated underline, count badges with pulse, smooth transitions | `apps/web/components/goals/HorizonTabs.tsx` |
+| Sidebar polish | Animated logo, hover effects, active state glow | `apps/web/components/layout/Sidebar.tsx` |
+| Empty states | Illustrated empty states, animated icons, helpful CTAs | `apps/web/components/ui/empty-state.tsx` |
+
+#### Week 8.5: Page-Level Experience
+
+| Deliverable | Description | Files to Modify |
+|-------------|-------------|-----------------|
+| Today view atmosphere | Background ambient effects, time-based theming, greeting animations | `apps/web/app/(dashboard)/today/page.tsx` |
+| Goals page polish | Staggered card animations, filter transitions, creation celebration | `apps/web/app/(dashboard)/goals/page.tsx` |
+| Goal detail experience | Parallax header, animated progress, milestone timeline | `apps/web/app/(dashboard)/goals/[id]/page.tsx` |
+| New goal wizard upgrade | Step transitions, progress celebration, review animation | `apps/web/app/(dashboard)/goals/new/page.tsx` |
+| Settings page refinement | Section animations, toggle transitions, save feedback | `apps/web/app/(dashboard)/settings/page.tsx` |
+| Modal animations | Scale + fade entrance, backdrop blur, exit animations | All modal components |
+| Scroll effects | Parallax headers, sticky elements, scroll-triggered animations | Page components |
+
+### Agents to Use
+
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| `accessibility-compliance:ui-visual-validator` | **REQUIRED** - Verify visual changes maintain accessibility | After every component update |
+| `frontend-mobile-development:frontend-developer` | Implement complex animations with Framer Motion | Animation implementation |
+| `feature-dev:code-reviewer` | Review animation performance, bundle size | Before phase completion |
+
+### Skills to Use
+
+> **MANDATORY:** Every component modification in this phase MUST invoke at least one of the design skills below.
+
+| Skill | Purpose | When to Use |
+|-------|---------|-------------|
+| `/ui-ux-pro-max` | **PRIMARY SKILL** - Advanced styling, animations, glassmorphism, premium effects | **EVERY component modification** |
+| `/frontend-design:frontend-design` | **PRIMARY SKILL** - Create distinctive, polished UI that avoids generic AI aesthetics | **EVERY component modification** |
+| `/frontend-mobile-development:tailwind-design-system` | Design tokens, CSS variables, consistent theming | Color system, shadows, spacing |
+| `/accessibility-compliance:wcag-audit-patterns` | Ensure animations respect prefers-reduced-motion | After animation implementation |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `shadcn` | Find animation-ready component variants | Component upgrades |
+| `context7` | Get Framer Motion, Tailwind animation documentation | Animation implementation |
+
+### Animation Library Requirements
+
+Install and configure these packages:
+
+```bash
+pnpm add framer-motion @formkit/auto-animate
+```
+
+### Specific Visual Requirements
+
+#### Color & Light
+- [ ] Implement ambient glow effects behind Signal tasks
+- [ ] Add subtle gradient overlays to card backgrounds
+- [ ] Create color-tinted shadows (e.g., purple tint for Signal cards)
+- [ ] Implement glassmorphism with backdrop-blur for modals and dropdowns
+- [ ] Add subtle noise texture to backgrounds for depth
+
+#### Motion & Animation
+- [ ] All hover states should have 150-200ms ease-out transitions
+- [ ] Page transitions should use shared element animations where possible
+- [ ] List items should stagger-animate on mount (50ms delay between items)
+- [ ] Completion animations should be satisfying but not disruptive (300-500ms)
+- [ ] Skeleton loaders should have smooth shimmer gradients
+- [ ] All animations MUST respect `prefers-reduced-motion`
+
+#### Typography & Spacing
+- [ ] Implement fluid typography scaling
+- [ ] Add letter-spacing adjustments for headings
+- [ ] Ensure consistent vertical rhythm (8px base unit)
+- [ ] Use font-weight transitions on hover states
+
+#### Interactive Elements
+- [ ] Buttons should scale slightly (1.02) on hover, compress (0.98) on press
+- [ ] Checkboxes should have satisfying spring animations
+- [ ] Input fields should have floating label animations
+- [ ] Dropdowns should have smooth height transitions
+- [ ] Tabs should have animated underline indicators
+
+#### Visual Feedback
+- [ ] Success actions should have green glow pulse
+- [ ] Error states should have subtle shake animation
+- [ ] Loading states should have pulsing skeleton + spinner
+- [ ] Empty states should have animated illustrations
+
+### Tests to Create
+
+| Test Type | Test Name | What It Validates | Must Pass Before |
+|-----------|-----------|-------------------|------------------|
+| Visual | `test_animation_performance` | Animations run at 60fps | Phase completion |
+| Visual | `test_reduced_motion_respected` | Animations disabled when user prefers | Phase completion |
+| Visual | `test_dark_mode_contrast` | All elements meet contrast requirements | Phase completion |
+| Visual | `test_hover_states_exist` | Interactive elements have hover feedback | Phase completion |
+| Visual | `test_loading_states_animated` | Skeletons have shimmer animation | Phase completion |
+| E2E | `test_page_transitions_smooth` | Route changes animate smoothly | Phase completion |
+| E2E | `test_completion_animation_plays` | Task completion triggers celebration | Phase completion |
+| Performance | `test_animation_bundle_size` | Framer Motion tree-shaken properly | Phase completion |
+| Accessibility | `test_focus_visible_styled` | Focus states are visually distinct | Phase completion |
+
+### Exit Criteria
+
+- [ ] All interactive elements have polished hover/active states
+- [ ] Page transitions are smooth and intentional
+- [ ] Task completion feels satisfying and celebratory
+- [ ] Empty states are helpful and visually engaging
+- [ ] Loading states use animated skeletons throughout
+- [ ] Dark mode feels premium, not just "inverted"
+- [ ] Glassmorphism effects used appropriately (modals, dropdowns, cards)
+- [ ] Animations respect `prefers-reduced-motion` media query
+- [ ] No animation jank (all run at 60fps)
+- [ ] Bundle size increase from animations < 50KB gzipped
+- [ ] Lighthouse performance score > 90
+- [ ] Visual regression tests passing
+- [ ] **CLAUDE.md updated** with animation patterns and visual conventions
+
+### Blockers/Dependencies
+
+- **Phase 3:** All core UI components built and functional
+- **Design System:** DESIGN_SYSTEM.md reviewed for animation guidelines
+- **Performance Baseline:** Current Lighthouse scores recorded for comparison
+
+### Key Patterns to Implement
+
+```typescript
+// Example: Premium button with micro-interactions
+<motion.button
+  whileHover={{ scale: 1.02, boxShadow: "0 8px 30px rgba(139, 92, 246, 0.3)" }}
+  whileTap={{ scale: 0.98 }}
+  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+  className="relative overflow-hidden"
+>
+  <motion.span
+    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+    initial={{ x: "-100%" }}
+    whileHover={{ x: "100%" }}
+    transition={{ duration: 0.5 }}
+  />
+  {children}
+</motion.button>
+
+// Example: Staggered list animation
+<motion.ul
+  initial="hidden"
+  animate="visible"
+  variants={{
+    visible: { transition: { staggerChildren: 0.05 } }
+  }}
+>
+  {items.map((item) => (
+    <motion.li
+      key={item.id}
+      variants={{
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0 }
+      }}
+    >
+      {item.content}
+    </motion.li>
+  ))}
+</motion.ul>
+
+// Example: Glassmorphism card
+<div className="relative backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-2xl shadow-purple-500/10">
+  {/* Ambient glow */}
+  <div className="absolute -inset-px bg-gradient-to-r from-purple-500/20 via-transparent to-blue-500/20 rounded-2xl blur-sm" />
+  <div className="relative p-6">
+    {children}
+  </div>
+</div>
+```
+
+### Reference Inspiration
+
+Study these for visual inspiration (do NOT copy, use as reference):
+- Linear.app - Smooth transitions, subtle depth
+- Raycast - Premium dark mode, micro-interactions
+- Notion - Elegant animations, purposeful motion
+- Stripe Dashboard - Professional polish, visual hierarchy
+- Vercel - Modern glassmorphism, gradient usage
+
+---
+
 ## Phase 4: Agent Chain - Core Intelligence
 
 **Duration:** 3 weeks (Weeks 8-10)
@@ -649,18 +1044,28 @@ apps/web/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Implement agent pipeline | Core development |
-| `claude-code` | Write system prompts | Prompt engineering |
-| `claude-code` | Create test datasets | Evaluation setup |
+| `llm-application-dev:ai-engineer` | Design and implement agent pipeline | Core development |
+| `llm-application-dev:prompt-engineer` | Optimize system prompts for accuracy | Prompt creation and tuning |
+| `llm-application-dev:vector-database-engineer` | Design context retrieval system | Entity matching, embeddings |
+| `backend-development:backend-architect` | Design API for agent endpoints | API architecture |
+| `error-debugging:debugger` | Debug classification issues | When accuracy is low |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/prompt-engineering-patterns` | Optimize LLM prompts | Prompt creation |
-| `/langchain-architecture` | Agent design patterns | Pipeline architecture |
-| `/llm-evaluation` | Create evaluation framework | Testing classification |
-| `/rag-implementation` | Context retrieval patterns | Entity matching |
+| `/llm-application-dev:prompt-engineering-patterns` | Chain-of-thought, constitutional AI | Prompt creation |
+| `/llm-application-dev:langchain-architecture` | Agent design patterns | Pipeline architecture |
+| `/llm-application-dev:llm-evaluation` | Create evaluation framework | Testing classification |
+| `/llm-application-dev:rag-implementation` | Context retrieval patterns | Entity matching |
+| `/llm-application-dev:embedding-strategies` | Embedding model selection | Vector search setup |
+| `/javascript-typescript:typescript-advanced-types` | Type-safe agent interfaces | Pipeline typing |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get OpenRouter, LangChain documentation | When implementing AI integrations |
 
 ### Tests to Create
 
@@ -700,6 +1105,7 @@ apps/web/
 - [ ] Token budget limits enforced
 - [ ] Classification API route returns within 3s
 - [ ] All agent tests passing
+- [ ] **CLAUDE.md updated** with Phase 4 completion, AI pipeline patterns, and prompt conventions
 
 ### Blockers/Dependencies
 
@@ -783,18 +1189,26 @@ apps/web/lib/ai/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Build chat components | UI development |
-| `claude-code` | Implement voice recording | Audio capture |
-| `claude-code` | Integrate Deepgram | Transcription |
-| `claude-code` | Handle streaming responses | Real-time chat |
+| `frontend-mobile-development:frontend-developer` | Build chat UI components | Chat interface development |
+| `llm-application-dev:ai-engineer` | Streaming responses, real-time updates | Agent integration |
+| `feature-dev:code-architect` | Design chat state architecture | Before implementation |
+| `codebase-cleanup:test-automator` | E2E test implementation | Testing setup |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/frontend-design` | Chat UI design | Message components |
-| `/react-state-management` | Chat state management | Store setup |
-| `/e2e-testing-patterns` | Test chat flows | Chat E2E tests |
+| `/frontend-design:frontend-design` | Chat UI design with animations | Message components |
+| `/frontend-mobile-development:react-state-management` | Chat state with Zustand | Store setup |
+| `/developer-essentials:e2e-testing-patterns` | E2E testing for chat flows | Chat E2E tests |
+| `/ui-ux-pro-max` | Voice UI, waveform animations | Voice interface |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Deepgram, Web Audio API documentation | Voice integration |
+| `shadcn` | Chat UI components (inputs, buttons, modals) | UI building |
 
 ### Tests to Create
 
@@ -833,6 +1247,7 @@ apps/web/lib/ai/
 - [ ] Loading states show during processing
 - [ ] Error handling for failed transcription
 - [ ] All E2E tests passing
+- [ ] **CLAUDE.md updated** with Phase 5 completion, chat patterns, and voice integration notes
 
 ### Blockers/Dependencies
 
@@ -906,19 +1321,27 @@ supabase/migrations/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Build contact components | UI development |
-| `claude-code` | Implement embedding generation | Vector search |
-| `claude-code` | Create matching algorithm | AI matching |
-| `claude-code` | Write SQL functions | Database search |
+| `llm-application-dev:vector-database-engineer` | Design embedding and search system | Vector search architecture |
+| `llm-application-dev:ai-engineer` | Contact matching AI logic | Matching algorithm |
+| `frontend-mobile-development:frontend-developer` | Build contact UI components | UI development |
+| `database-design:sql-pro` | Write pgvector search functions | Database search |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/embedding-strategies` | Choose embedding model | Embedding setup |
-| `/similarity-search-patterns` | Vector search patterns | Search implementation |
-| `/vector-index-tuning` | Optimize search performance | Index tuning |
-| `/rag-implementation` | Retrieval patterns | Contact matching |
+| `/llm-application-dev:embedding-strategies` | Choose embedding model and chunking | Embedding setup |
+| `/llm-application-dev:similarity-search-patterns` | Vector search patterns | Search implementation |
+| `/llm-application-dev:vector-index-tuning` | Optimize HNSW parameters | Index tuning |
+| `/llm-application-dev:rag-implementation` | Retrieval patterns | Contact matching |
+| `/database-design:postgresql` | pgvector SQL patterns | Database functions |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get pgvector, embedding API documentation | Vector search implementation |
+| `shadcn` | Contact UI components | Contact cards, modals |
 
 ### Tests to Create
 
@@ -954,6 +1377,7 @@ supabase/migrations/
 - [ ] Relationship warmth decays over time
 - [ ] Search results sorted by relevance
 - [ ] All E2E tests passing
+- [ ] **CLAUDE.md updated** with Phase 6 completion, vector search patterns, and embedding conventions
 
 ### Blockers/Dependencies
 
@@ -1031,18 +1455,26 @@ supabase/migrations/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Implement plan generator | AI sequencing |
-| `claude-code` | Build review components | Review UI |
-| `claude-code` | Create psychology prompts | Behavioral science |
-| `claude-code` | Track energy patterns | User profiling |
+| `llm-application-dev:prompt-engineer` | Design psychology-based prompts | Plan generation prompts |
+| `llm-application-dev:ai-engineer` | Implement plan generator and wins narrative | AI sequencing |
+| `frontend-mobile-development:frontend-developer` | Build review UI components | Review UI |
+| `feature-dev:code-architect` | Design psychology engine architecture | Before implementation |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/prompt-engineering-patterns` | Psychology prompts | Plan generation |
-| `/frontend-design` | Review UI design | Review components |
-| `/react-state-management` | Energy tracking state | Tracking setup |
+| `/llm-application-dev:prompt-engineering-patterns` | Psychology-based prompt design | Plan generation |
+| `/frontend-design:frontend-design` | Review UI with visualizations | Review components |
+| `/frontend-mobile-development:react-state-management` | Energy tracking state | Tracking setup |
+| `/ui-ux-pro-max` | Charts, progress visualizations | Metrics display |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `shadcn` | Progress components, charts | Review UI elements |
+| `context7` | Chart library documentation | Visualization implementation |
 
 ### Tests to Create
 
@@ -1079,6 +1511,7 @@ supabase/migrations/
 - [ ] Implementation intentions capture when/where
 - [ ] Energy tracking records patterns
 - [ ] All E2E tests passing
+- [ ] **CLAUDE.md updated** with Phase 7 completion, psychology patterns, and plan generation conventions
 
 ### Blockers/Dependencies
 
@@ -1154,18 +1587,27 @@ packages/ai/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Implement security measures | Security code |
-| `claude-code` | Write security tests | Penetration tests |
-| `claude-code` | Configure rate limiting | Upstash setup |
+| `security-scanning:security-auditor` | Comprehensive security audit | Full security review |
+| `security-scanning:threat-modeling-expert` | Threat modeling, attack trees | Security architecture |
+| `backend-api-security:backend-security-coder` | Secure code implementation | All security code |
+| `full-stack-orchestration:security-auditor` | DevSecOps integration | CI/CD security |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/security-sast` | Scan for vulnerabilities | Code review |
-| `/auth-implementation-patterns` | Security patterns | Implementation |
-| `/error-handling-patterns` | Secure error handling | Error responses |
-| `/threat-mitigation-mapping` | Identify mitigations | Security review |
+| `/security-scanning:security-sast` | Static security analysis | Code scanning |
+| `/security-scanning:sast-configuration` | Configure security scanning tools | Setup |
+| `/security-scanning:threat-mitigation-mapping` | Map threats to controls | Security architecture |
+| `/security-scanning:stride-analysis-patterns` | STRIDE threat modeling | Security review |
+| `/developer-essentials:auth-implementation-patterns` | Auth security patterns | Implementation |
+| `/developer-essentials:error-handling-patterns` | Secure error handling | Error responses |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Upstash Redis, security library documentation | Implementation |
 
 ### Tests to Create
 
@@ -1202,6 +1644,7 @@ packages/ai/
 - [ ] Security events trigger alerts
 - [ ] All security tests passing
 - [ ] Security audit by external party (optional)
+- [ ] **CLAUDE.md updated** with Phase 8 completion, security patterns, and audit procedures
 
 ### Blockers/Dependencies
 
@@ -1281,17 +1724,25 @@ tests/security/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Build React Native components | Mobile development |
-| `claude-code` | Configure Expo modules | Native features |
-| `claude-code` | Implement gestures | Swipe interactions |
+| `frontend-mobile-development:mobile-developer` | Build React Native/Expo app | All mobile development |
+| `feature-dev:code-architect` | Design mobile architecture | Before major features |
+| `codebase-cleanup:test-automator` | Set up Detox E2E tests | Testing setup |
+| `error-debugging:debugger` | Debug mobile-specific issues | When issues arise |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/react-native-architecture` | Mobile patterns | Architecture |
-| `/tailwind-design-system` | NativeWind styling | Component styling |
-| `/react-state-management` | Mobile state | State setup |
+| `/frontend-mobile-development:react-native-architecture` | Expo Router, offline patterns | Architecture |
+| `/frontend-mobile-development:tailwind-design-system` | NativeWind styling | Component styling |
+| `/frontend-mobile-development:react-state-management` | Mobile state patterns | State setup |
+| `/ui-ux-pro-max` | Mobile animations, gestures | UX polish |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Expo, React Native, NativeWind documentation | Implementation |
 
 ### Tests to Create
 
@@ -1325,6 +1776,7 @@ tests/security/
 - [ ] Haptic feedback on interactions
 - [ ] Pull to refresh works
 - [ ] All Detox E2E tests passing
+- [ ] **CLAUDE.md updated** with Phase 9 completion, mobile patterns, and platform-specific notes
 
 ### Blockers/Dependencies
 
@@ -1429,16 +1881,23 @@ apps/mobile/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Implement push notifications | Notification setup |
-| `claude-code` | Build offline sync | Offline support |
-| `claude-code` | Configure biometrics | Security features |
+| `frontend-mobile-development:mobile-developer` | Implement mobile-specific features | All mobile development |
+| `backend-api-security:backend-security-coder` | Secure token storage, biometrics | Security features |
+| `full-stack-orchestration:deployment-engineer` | Push notification infrastructure | Notification setup |
+| `error-debugging:debugger` | Debug offline sync issues | When issues arise |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/react-native-architecture` | Offline patterns | Offline implementation |
-| `/auth-implementation-patterns` | Biometric auth | Security setup |
+| `/frontend-mobile-development:react-native-architecture` | Offline patterns, deep linking | Architecture |
+| `/developer-essentials:auth-implementation-patterns` | Biometric auth patterns | Security setup |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Expo Push, SQLite, biometric documentation | Implementation |
 
 ### Tests to Create
 
@@ -1473,6 +1932,7 @@ apps/mobile/
 - [ ] Secure storage encrypts tokens
 - [ ] Deep links navigate correctly
 - [ ] All Detox E2E tests passing
+- [ ] **CLAUDE.md updated** with Phase 10 completion, offline patterns, and notification setup
 
 ### Blockers/Dependencies
 
@@ -1536,16 +1996,24 @@ supabase/functions/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Implement OAuth flow | Google auth |
-| `claude-code` | Build calendar sync | Event fetching |
-| `claude-code` | Create integration UI | Settings page |
+| `backend-development:backend-architect` | Design integration architecture | Before implementation |
+| `backend-api-security:backend-security-coder` | Secure OAuth token management | Token handling |
+| `frontend-mobile-development:frontend-developer` | Build integration settings UI | Settings page |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/auth-implementation-patterns` | OAuth implementation | Token management |
-| `/api-design-principles` | Integration patterns | API design |
+| `/developer-essentials:auth-implementation-patterns` | OAuth2 implementation | Token management |
+| `/backend-development:api-design-principles` | Integration patterns | API design |
+| `/security-scanning:security-sast` | Verify token security | Before completion |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Google Calendar API documentation | Implementation |
+| `shadcn` | Integration UI components | Settings page |
 
 ### Tests to Create
 
@@ -1572,6 +2040,7 @@ supabase/functions/
 - [ ] Events display in Today view
 - [ ] Users can disconnect integration
 - [ ] All tests passing
+- [ ] **CLAUDE.md updated** with Phase 11 completion and integration patterns
 
 ### Blockers/Dependencies
 
@@ -1642,17 +2111,26 @@ supabase/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Optimize queries | Database tuning |
-| `claude-code` | Implement caching | Performance |
-| `claude-code` | Fix accessibility issues | A11y fixes |
+| `full-stack-orchestration:performance-engineer` | Comprehensive performance optimization | All optimization |
+| `database-design:sql-pro` | Query optimization, index tuning | Database tuning |
+| `accessibility-compliance:ui-visual-validator` | Visual accessibility verification | A11y fixes |
+| `code-refactoring:code-reviewer` | Code quality review | Final polish |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/sql-optimization-patterns` | Query optimization | Database tuning |
-| `/wcag-audit-patterns` | Accessibility audit | A11y compliance |
-| `/debugging-strategies` | Performance profiling | Bottleneck identification |
+| `/developer-essentials:sql-optimization-patterns` | Query optimization | Database tuning |
+| `/accessibility-compliance:wcag-audit-patterns` | WCAG 2.2 accessibility audit | A11y compliance |
+| `/accessibility-compliance:screen-reader-testing` | Screen reader compatibility | A11y testing |
+| `/developer-essentials:debugging-strategies` | Performance profiling | Bottleneck identification |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get performance optimization documentation | Implementation |
+| `shadcn` | Skeleton, empty state components | UI polish |
 
 ### Tests to Create
 
@@ -1688,6 +2166,7 @@ supabase/
 - [ ] Error boundaries catching errors
 - [ ] Bundle size optimized
 - [ ] All performance tests passing
+- [ ] **CLAUDE.md updated** with Phase 12 completion, performance patterns, and accessibility notes
 
 ### Blockers/Dependencies
 
@@ -1751,16 +2230,25 @@ docs/
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| `claude-code` | Fix bugs from beta | Bug fixes |
-| `claude-code` | Write documentation | User guides |
-| `claude-code` | Configure monitoring | Observability |
+| `error-debugging:debugger` | Investigate and fix beta bugs | Bug investigation |
+| `error-debugging:error-detective` | Analyze production logs and errors | Error analysis |
+| `code-documentation:docs-architect` | Create comprehensive documentation | User guides |
+| `full-stack-orchestration:deployment-engineer` | Configure monitoring and deployment | Observability, CI/CD |
+| `comprehensive-review:code-reviewer` | Final code quality review | Before launch |
 
 ### Skills to Use
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| `/code-review` | Review beta fixes | Bug fix review |
-| `/debugging-strategies` | Debug reported issues | Bug investigation |
+| `/code-review:code-review` | Review beta fixes | Bug fix review |
+| `/developer-essentials:debugging-strategies` | Debug reported issues | Bug investigation |
+| `/security-scanning:security-sast` | Final security scan | Before launch |
+
+### MCP Servers to Use
+
+| Server | Purpose | When to Use |
+|--------|---------|-------------|
+| `context7` | Get Sentry, PostHog documentation | Monitoring setup |
 
 ### Tests to Create
 
@@ -1788,6 +2276,7 @@ docs/
 - [ ] Marketing assets ready
 - [ ] Launch checklist complete
 - [ ] All launch tests passing
+- [ ] **CLAUDE.md updated** with Phase 13 completion, production patterns, and final architecture notes
 
 ### Blockers/Dependencies
 
@@ -1939,16 +2428,31 @@ stages:
 
 ### Agent Commands Summary
 
-| Task | Agent | Command/Skill |
-|------|-------|---------------|
-| Build UI components | `claude-code` | Direct development |
-| Optimize database | `claude-code` | `/postgresql` skill |
-| Design API | `claude-code` | `/api-design-principles` |
-| Write prompts | `claude-code` | `/prompt-engineering-patterns` |
-| Security audit | `claude-code` | `/security-sast` |
-| Code review | `claude-code` | `/code-review` |
-| Build mobile UI | `claude-code` | `/react-native-architecture` |
-| A11y audit | `claude-code` | `/wcag-audit-patterns` |
+| Task | Agent | Skill |
+|------|-------|-------|
+| Build web UI | `frontend-mobile-development:frontend-developer` | `/frontend-design:frontend-design` |
+| Build mobile UI | `frontend-mobile-development:mobile-developer` | `/frontend-mobile-development:react-native-architecture` |
+| Design database | `database-design:database-architect` | `/database-design:postgresql` |
+| Optimize queries | `database-design:sql-pro` | `/developer-essentials:sql-optimization-patterns` |
+| Design API | `backend-development:backend-architect` | `/backend-development:api-design-principles` |
+| Security code | `backend-api-security:backend-security-coder` | `/security-scanning:security-sast` |
+| Security audit | `security-scanning:security-auditor` | `/security-scanning:stride-analysis-patterns` |
+| LLM integration | `llm-application-dev:ai-engineer` | `/llm-application-dev:rag-implementation` |
+| Prompt engineering | `llm-application-dev:prompt-engineer` | `/llm-application-dev:prompt-engineering-patterns` |
+| Vector search | `llm-application-dev:vector-database-engineer` | `/llm-application-dev:embedding-strategies` |
+| Debug issues | `error-debugging:debugger` | `/developer-essentials:debugging-strategies` |
+| Code review | `comprehensive-review:code-reviewer` | `/code-review:code-review` |
+| A11y audit | `accessibility-compliance:ui-visual-validator` | `/accessibility-compliance:wcag-audit-patterns` |
+| Performance | `full-stack-orchestration:performance-engineer` | `/developer-essentials:sql-optimization-patterns` |
+| Deployment | `full-stack-orchestration:deployment-engineer` | - |
+| Documentation | `code-documentation:docs-architect` | - |
+
+### MCP Server Reference
+
+| Server | Main Tools | Best For |
+|--------|------------|----------|
+| `context7` | `resolve-library-id`, `query-docs` | Up-to-date library documentation |
+| `shadcn` | `search_items_in_registries`, `get_add_command_for_items` | UI components |
 
 ### Key Environment Variables
 
@@ -2007,6 +2511,13 @@ fern/
 
 *This implementation roadmap is designed to be a living document. Update phase completions, adjust timelines, and add learnings as development progresses.*
 
-**Document Version:** 1.0
-**Last Updated:** January 9, 2026
+**Document Version:** 1.1
+**Last Updated:** January 10, 2026
 **Total Estimated Duration:** 26 weeks
+
+**Changes in v1.1:**
+- Added CLAUDE.md maintenance section with update requirements per phase
+- Added comprehensive list of available agents and MCP servers
+- Updated all phase agent and skill recommendations with specialized agents
+- Added MCP server recommendations per phase (context7, shadcn)
+- Added CLAUDE.md update requirement to all phase exit criteria

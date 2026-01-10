@@ -107,16 +107,16 @@ function sanitizeDatabaseError(error: unknown): Record<string, unknown> {
   // In development, show more details (but still sanitized)
   if (process.env.NODE_ENV === 'development') {
     return {
-      code: errorObj.code || 'unknown',
-      message: sanitizeErrorMessage(String(errorObj.message || 'Unknown error')),
+      code: errorObj['code'] || 'unknown',
+      message: sanitizeErrorMessage(String(errorObj['message'] || 'Unknown error')),
       // Exclude detailed constraint/table information even in development
-      hint: errorObj.hint ? '[Database hint available]' : undefined,
+      hint: errorObj['hint'] ? '[Database hint available]' : undefined,
     };
   }
 
   // In production, only log minimal information
   return {
-    code: errorObj.code || 'unknown',
+    code: errorObj['code'] || 'unknown',
     timestamp: new Date().toISOString(),
   };
 }
@@ -224,7 +224,7 @@ export function getSafeErrorContext(error: unknown): Record<string, unknown> | u
   if (error && typeof error === 'object') {
     const errorObj = error as Record<string, unknown>;
     return {
-      code: errorObj.code,
+      code: errorObj['code'],
       // Never include constraint names, table names, or detailed messages
       type: 'See server logs for details',
     };

@@ -104,3 +104,14 @@ export {
 
 // Theme toggle components
 export { ThemeToggle, ThemeToggleWithLabel } from './theme-toggle';
+
+// Popover components
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './popover';
+
+// Calendar components
+export { Calendar } from './calendar';
+export type { CalendarProps } from './calendar';
+
+// Date/Time picker components
+export { DateTimePicker, DatePicker } from './date-time-picker';
+export type { DateTimePickerProps, DatePickerProps } from './date-time-picker';

@@ -229,7 +229,7 @@ export const CONTENT_SECURITY_POLICY = {
  * Build CSP header value from policy object
  */
 export function buildCSP(
-  policy: Record<string, string[]> = CONTENT_SECURITY_POLICY
+  policy: Record<string, readonly string[]> = CONTENT_SECURITY_POLICY
 ): string {
   return Object.entries(policy)
     .map(([key, values]) => `${key} ${values.join(' ')}`)

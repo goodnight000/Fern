@@ -139,10 +139,18 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
     },
     ref
   ) => {
+    // Generate unique ID for aria relationships
+    const drawerId = React.useId();
+    const contentId = `noise-drawer-content-${drawerId}`;
+    const liveRegionId = `noise-drawer-live-${drawerId}`;
+
     // Support both controlled and uncontrolled modes
     const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded);
     const isControlled = controlledExpanded !== undefined;
     const isExpanded = isControlled ? controlledExpanded : internalExpanded;
+
+    // Track previous expanded state for announcements
+    const [announcement, setAnnouncement] = React.useState('');
 
     const totalEstimatedTime = React.useMemo(
       () => calculateTotalEstimatedTime(tasks),
@@ -155,17 +163,16 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
         setInternalExpanded(newExpanded);
       }
       onExpandedChange?.(newExpanded);
-    }, [isExpanded, isControlled, onExpandedChange]);
 
-    const handleKeyDown = React.useCallback(
-      (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleToggle();
-        }
-      },
-      [handleToggle]
-    );
+      // Announce state change to screen readers
+      const taskCount = tasks.length;
+      const taskText = taskCount === 1 ? '1 task' : `${taskCount} tasks`;
+      setAnnouncement(
+        newExpanded
+          ? `${label} section expanded. ${taskText} shown.`
+          : `${label} section collapsed.`
+      );
+    }, [isExpanded, isControlled, onExpandedChange, tasks.length, label]);
 
     // Don't render if there are no tasks
     if (tasks.length === 0) {
@@ -173,18 +180,28 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
     }
 
     return (
-      <div
+      <section
         ref={ref}
         className={cn('w-full', className)}
+        aria-label={`${label} tasks section`}
         {...props}
       >
+        {/* Visually hidden live region for screen reader announcements */}
+        <div
+          id={liveRegionId}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+        >
+          {announcement}
+        </div>
         {/* Header / Toggle Button */}
         <button
           type="button"
           onClick={handleToggle}
-          onKeyDown={handleKeyDown}
           aria-expanded={isExpanded}
-          aria-controls="noise-drawer-content"
+          aria-controls={contentId}
           className={cn(
             'flex w-full items-center justify-between',
             'py-3 px-1',
@@ -207,7 +224,12 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
             >
               {label}
             </span>
-            <NoiseBadge variant="count">{tasks.length}</NoiseBadge>
+            <NoiseBadge
+              variant="count"
+              aria-label={`${tasks.length} deferred task${tasks.length === 1 ? '' : 's'}`}
+            >
+              {tasks.length}
+            </NoiseBadge>
           </div>
 
           {/* Right side: Chevron icon */}
@@ -221,6 +243,7 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
               'group-hover:text-[var(--text-secondary)]',
               'transition-colors duration-150'
             )}
+            aria-hidden="true"
           >
             <ChevronDown className="h-5 w-5" />
           </motion.div>
@@ -230,7 +253,9 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
         <AnimatePresence initial={false}>
           {isExpanded && (
             <motion.div
-              id="noise-drawer-content"
+              id={contentId}
+              role="region"
+              aria-label={`${label} tasks list`}
               initial="collapsed"
               animate="expanded"
               exit="collapsed"
@@ -246,20 +271,22 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
                       'mb-3 px-1',
                       'text-[11px] text-[var(--text-muted)]'
                     )}
+                    aria-label={formatTotalTime(totalEstimatedTime)}
                   >
-                    <Clock className="h-3 w-3" />
+                    <Clock className="h-3 w-3" aria-hidden="true" />
                     <span>{formatTotalTime(totalEstimatedTime)}</span>
                   </div>
                 )}
 
-                {/* Task Cards with 12px gap */}
-                <div className="flex flex-col gap-3">
+                {/* Task Cards with 12px gap (gap-3 = 0.75rem = 12px) */}
+                <div className="flex flex-col gap-3" role="list">
                   {tasks.map((task) => (
                     <NoiseTaskCard
                       key={task.id}
                       task={task}
+                      tabIndex={0}
                       {...(onTaskComplete && { onComplete: onTaskComplete })}
-                      {...(onTaskClick && { onTaskClick: onTaskClick })}
+                      {...(onTaskClick && { onTaskClick })}
                     />
                   ))}
                 </div>
@@ -267,7 +294,7 @@ const NoiseDrawer = React.forwardRef<HTMLDivElement, NoiseDrawerProps>(
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </section>
     );
   }
 );

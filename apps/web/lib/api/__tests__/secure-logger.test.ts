@@ -49,12 +49,12 @@ describe('secureLogger', () => {
 
     it('should redact multiple sensitive fields', () => {
       const data = {
-        password: 'secret',
+        password: 'secret_password_value',
         api_key: 'sk_live_123',
-        token: 'bearer_token',
+        token: 'bearer_token_value',
         access_token: 'access123',
         refresh_token: 'refresh123',
-        secret: 'my_secret',
+        secret: 'my_secret_value',
         username: 'john_doe', // Should NOT be redacted
       };
 
@@ -62,13 +62,13 @@ describe('secureLogger', () => {
 
       const loggedData = JSON.stringify(consoleErrorSpy.mock.calls[0][0]);
 
-      // Sensitive fields should be redacted
-      expect(loggedData).not.toContain('secret');
+      // Sensitive field VALUES should be redacted
+      expect(loggedData).not.toContain('secret_password_value');
       expect(loggedData).not.toContain('sk_live_123');
-      expect(loggedData).not.toContain('bearer_token');
+      expect(loggedData).not.toContain('bearer_token_value');
       expect(loggedData).not.toContain('access123');
       expect(loggedData).not.toContain('refresh123');
-      expect(loggedData).not.toContain('my_secret');
+      expect(loggedData).not.toContain('my_secret_value');
 
       // Non-sensitive fields should remain
       expect(loggedData).toContain('john_doe');

@@ -36,8 +36,8 @@ async function fetchCurrentUser(): Promise<AuthUser | null> {
   return {
     id: user.id,
     email: user.email ?? null,
-    name: metadata.full_name || metadata.name || null,
-    image: metadata.avatar_url || metadata.picture || null,
+    name: metadata['full_name'] || metadata['name'] || null,
+    image: metadata['avatar_url'] || metadata['picture'] || null,
   };
 }
 
@@ -137,13 +137,15 @@ export function useAuth() {
     if (user.name) {
       const names = user.name.split(' ').filter(Boolean);
       if (names.length >= 2) {
-        return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+        const first = names[0]?.[0] ?? '';
+        const last = names[names.length - 1]?.[0] ?? '';
+        return `${first}${last}`.toUpperCase();
       }
-      return names[0]?.[0]?.toUpperCase() || '';
+      return names[0]?.[0]?.toUpperCase() ?? '';
     }
 
     if (user.email) {
-      return user.email[0].toUpperCase();
+      return user.email[0]?.toUpperCase() ?? 'U';
     }
 
     return 'U';

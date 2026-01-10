@@ -16,7 +16,7 @@ import {
   validateUrl,
   sanitizeString,
 } from '@/lib/api';
-import { getCurrentUser } from '@/lib/api/auth';
+import { getAuthenticatedUser } from '@/lib/api/auth';
 
 /**
  * Example 1: Basic Secure GET Endpoint
@@ -34,7 +34,7 @@ export async function GET_Example1(request: NextRequest) {
   }
 
   // 2. Verify authentication
-  const user = await getCurrentUser(request);
+  const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json(
       { error: 'Unauthorized', message: 'Authentication required' },
@@ -93,7 +93,7 @@ export async function POST_Example2(request: NextRequest) {
   }
 
   // 3. Verify authentication
-  const user = await getCurrentUser(request);
+  const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json(
       { error: 'Unauthorized', message: 'Authentication required' },
@@ -127,11 +127,9 @@ export async function POST_Example2(request: NextRequest) {
 
   const validatedData = validationResult.data;
 
-  // 6. Sanitize string inputs
-  const sanitizedTitle = sanitizeString(validatedData.title);
-  const sanitizedDescription = validatedData.description
-    ? sanitizeString(validatedData.description)
-    : undefined;
+  // 6. Sanitize string inputs (use these sanitized values in database operations)
+  void sanitizeString(validatedData.title);
+  void (validatedData.description && sanitizeString(validatedData.description));
 
   // 7. Validate external URLs if provided
   if (validatedData.url) {
@@ -299,7 +297,7 @@ export async function POST_Example4_Upload(request: NextRequest) {
   }
 
   // 3. Verify authentication
-  const user = await getCurrentUser(request);
+  const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json(
       { error: 'Unauthorized', message: 'Authentication required' },
@@ -417,7 +415,7 @@ export async function POST_Example5_Webhook(request: NextRequest) {
   }
 
   // 3. Authentication
-  const user = await getCurrentUser(request);
+  const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json(
       { error: 'Unauthorized', message: 'Authentication required' },
@@ -449,6 +447,7 @@ export async function POST_Example5_Webhook(request: NextRequest) {
   }
 
   const { url, events, secret } = validationResult.data;
+  void events; // Used for webhook subscriptions
 
   // 5. Validate webhook URL (SSRF prevention)
   const validatedUrl = validateUrl(url, ['https:']); // Only allow HTTPS
@@ -469,8 +468,10 @@ export async function POST_Example5_Webhook(request: NextRequest) {
     'api.partner.com',
     // ... trusted domains
   ];
+  void allowedDomains; // Used for domain validation
 
   const urlObj = new URL(validatedUrl);
+  void urlObj; // Used for domain validation
   // In production, you might want to enable this:
   // if (!allowedDomains.includes(urlObj.hostname)) {
   //   return NextResponse.json(

@@ -41,14 +41,14 @@ interface NavItemConfig {
 }
 
 const navItems: NavItemConfig[] = [
-  { href: '/dashboard', label: 'Today', icon: Home },
-  { href: '/dashboard/goals', label: 'Goals', icon: Target },
-  { href: '/dashboard/network', label: 'Network', icon: Users },
-  { href: '/dashboard/chat', label: 'Chat', icon: MessageSquare },
+  { href: '/today', label: 'Today', icon: Home },
+  { href: '/goals', label: 'Goals', icon: Target },
+  { href: '/network', label: 'Network', icon: Users },
+  { href: '/chat', label: 'Chat', icon: MessageSquare },
 ];
 
 const bottomNavItems: NavItemConfig[] = [
-  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function Sidebar({
@@ -77,8 +77,7 @@ export function Sidebar({
         className
       )}
       onKeyDown={handleKeyDown}
-      role="navigation"
-      aria-label="Main navigation"
+      aria-label="Sidebar"
     >
       {/* Logo Section */}
       <div
@@ -88,7 +87,7 @@ export function Sidebar({
         )}
       >
         <Link
-          href="/dashboard"
+          href="/today"
           className={cn(
             'flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated rounded-lg',
             collapsed ? 'p-1' : 'p-1'
@@ -124,8 +123,8 @@ export function Sidebar({
               <NavItem
                 {...item}
                 active={
-                  item.href === '/dashboard'
-                    ? pathname === '/dashboard'
+                  item.href === '/today'
+                    ? pathname === '/today' || pathname === '/'
                     : pathname.startsWith(item.href)
                 }
                 collapsed={collapsed}
@@ -137,17 +136,19 @@ export function Sidebar({
 
       {/* Bottom Section */}
       <div className={cn('border-t border-border-subtle py-4', collapsed ? 'px-2' : 'px-3')}>
-        <ul className="space-y-1">
-          {bottomNavItems.map((item) => (
-            <li key={item.href}>
-              <NavItem
-                {...item}
-                active={pathname.startsWith(item.href)}
-                collapsed={collapsed}
-              />
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Secondary navigation">
+          <ul className="space-y-1">
+            {bottomNavItems.map((item) => (
+              <li key={item.href}>
+                <NavItem
+                  {...item}
+                  active={pathname.startsWith(item.href)}
+                  collapsed={collapsed}
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* User Menu */}
         <UserMenu collapsed={collapsed} className="mt-4" />

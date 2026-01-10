@@ -140,12 +140,12 @@ export function SignalTaskCard({
 
   return (
     <article
-      role="button"
+      role="listitem"
       tabIndex={tabIndex}
       onClick={handleCardClick}
       onKeyDown={handleKeyDown}
       aria-label={`Task: ${task.title}${isCompleted ? ', completed' : ''}${hasScheduledTime ? `, scheduled at ${formatTime(task.scheduled_time!)}` : ''}`}
-      aria-pressed={isSelected}
+      aria-current={isSelected ? 'true' : undefined}
       className={cn(
         // Base card styles from design system
         'relative group',
@@ -215,7 +215,10 @@ export function SignalTaskCard({
 
             {/* Signal badge for highest priority */}
             {isHighestPriority && !isCompleted && (
-              <SignalBadge className="flex-shrink-0" animated />
+              <>
+                <SignalBadge className="flex-shrink-0" animated />
+                <span className="sr-only">Highest priority task</span>
+              </>
             )}
           </div>
 

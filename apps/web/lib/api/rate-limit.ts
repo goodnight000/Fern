@@ -90,7 +90,7 @@ export class RateLimiter {
   /**
    * Default handler returns 429 Too Many Requests
    */
-  private defaultHandler(request: NextRequest): NextResponse {
+  private defaultHandler(_request: NextRequest): NextResponse {
     return NextResponse.json(
       {
         error: 'Too Many Requests',
@@ -270,7 +270,7 @@ export const apiRateLimiter = createRateLimiter({
 export const authRateLimiter = createRateLimiter({
   windowMs: 60 * 1000, // 1 minute
   max: 5,
-  handler: (request: NextRequest) => {
+  handler: (_request: NextRequest) => {
     return NextResponse.json(
       {
         error: 'Too Many Requests',

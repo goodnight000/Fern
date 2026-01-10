@@ -73,15 +73,15 @@ describe('Environment Configuration', () => {
       });
     });
 
-    it('should use NEXT_PUBLIC_ prefix for client-side variables', () => {
-      // All Supabase vars that need to be in browser should have NEXT_PUBLIC_ prefix
+    it('should use NEXT_PUBLIC_ or EXPO_PUBLIC_ prefix for client-side variables', () => {
+      // All Supabase vars that need to be in browser should have NEXT_PUBLIC_ or EXPO_PUBLIC_ prefix
       const clientVars = envExampleContent
         .split('\n')
         .filter((line) => line.includes('SUPABASE') && !line.includes('SERVICE'))
         .filter((line) => !line.trim().startsWith('#'));
 
       clientVars.forEach((line) => {
-        expect(line).toMatch(/^NEXT_PUBLIC_/);
+        expect(line).toMatch(/^(NEXT_PUBLIC_|EXPO_PUBLIC_)/);
       });
     });
   });

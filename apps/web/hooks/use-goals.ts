@@ -13,6 +13,12 @@ import type {
   GoalHorizon,
 } from '@fern/shared';
 import { queryKeys } from '@/components/providers';
+import { createErrorTracker } from '@/lib/error-tracking';
+
+/**
+ * Scoped error tracker for goal-related operations
+ */
+const logError = createErrorTracker('use-goals');
 
 /**
  * Filters for querying goals
@@ -48,122 +54,264 @@ async function fetchGoals(filters?: GoalFilters): Promise<Goal[]> {
   }
 
   const url = `/api/goals${params.toString() ? `?${params.toString()}` : ''}`;
-  const response = await fetch(url);
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch goals');
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch goals');
+      logError(error, {
+        operation: 'fetchGoals',
+        metadata: { filters, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Goal[]> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchGoals',
+        metadata: { filters, apiError: result.error },
+      });
+      throw error;
+    }
+
+    return result.data ?? [];
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to fetch goals'))) {
+      logError(error, {
+        operation: 'fetchGoals',
+        metadata: { filters },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Goal[]> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  return result.data ?? [];
 }
 
 async function fetchGoal(id: string): Promise<Goal> {
-  const response = await fetch(`/api/goals/${id}`);
+  try {
+    const response = await fetch(`/api/goals/${id}`);
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch goal');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch goal');
+      logError(error, {
+        operation: 'fetchGoal',
+        metadata: { goalId: id, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Goal> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchGoal',
+        metadata: { goalId: id, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Goal not found');
+      logError(error, {
+        operation: 'fetchGoal',
+        metadata: { goalId: id },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && (
+      error.message.includes('Failed to fetch goal') ||
+      error.message === 'Goal not found'
+    ))) {
+      logError(error, {
+        operation: 'fetchGoal',
+        metadata: { goalId: id },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Goal> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Goal not found');
-  }
-
-  return result.data;
 }
 
 async function fetchGoalHierarchy(id: string): Promise<GoalHierarchy> {
-  const response = await fetch(`/api/goals/${id}/hierarchy`);
+  try {
+    const response = await fetch(`/api/goals/${id}/hierarchy`);
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch goal hierarchy');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch goal hierarchy');
+      logError(error, {
+        operation: 'fetchGoalHierarchy',
+        metadata: { goalId: id, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<GoalHierarchy> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchGoalHierarchy',
+        metadata: { goalId: id, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Goal hierarchy not found');
+      logError(error, {
+        operation: 'fetchGoalHierarchy',
+        metadata: { goalId: id },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && (
+      error.message.includes('Failed to fetch goal hierarchy') ||
+      error.message === 'Goal hierarchy not found'
+    ))) {
+      logError(error, {
+        operation: 'fetchGoalHierarchy',
+        metadata: { goalId: id },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<GoalHierarchy> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Goal hierarchy not found');
-  }
-
-  return result.data;
 }
 
 async function createGoal(data: CreateGoalRequest): Promise<Goal> {
-  const response = await fetch('/api/goals', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch('/api/goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to create goal');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to create goal');
+      logError(error, {
+        operation: 'createGoal',
+        metadata: { goalData: data, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Goal> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'createGoal',
+        metadata: { goalData: data, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Failed to create goal');
+      logError(error, {
+        operation: 'createGoal',
+        metadata: { goalData: data },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to create goal'))) {
+      logError(error, {
+        operation: 'createGoal',
+        metadata: { goalData: data },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Goal> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Failed to create goal');
-  }
-
-  return result.data;
 }
 
 async function updateGoal(id: string, data: UpdateGoalRequest): Promise<Goal> {
-  const response = await fetch(`/api/goals/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch(`/api/goals/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to update goal');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to update goal');
+      logError(error, {
+        operation: 'updateGoal',
+        metadata: { goalId: id, updateData: data, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Goal> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'updateGoal',
+        metadata: { goalId: id, updateData: data, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Failed to update goal');
+      logError(error, {
+        operation: 'updateGoal',
+        metadata: { goalId: id, updateData: data },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to update goal'))) {
+      logError(error, {
+        operation: 'updateGoal',
+        metadata: { goalId: id, updateData: data },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Goal> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Failed to update goal');
-  }
-
-  return result.data;
 }
 
 async function deleteGoal(id: string): Promise<void> {
-  const response = await fetch(`/api/goals/${id}`, {
-    method: 'DELETE',
-  });
+  try {
+    const response = await fetch(`/api/goals/${id}`, {
+      method: 'DELETE',
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to delete goal');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to delete goal');
+      logError(error, {
+        operation: 'deleteGoal',
+        metadata: { goalId: id, status: response.status },
+      });
+      throw error;
+    }
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to delete goal'))) {
+      logError(error, {
+        operation: 'deleteGoal',
+        metadata: { goalId: id },
+      });
+    }
+    throw error;
   }
 }
 
@@ -430,28 +578,53 @@ export function useCompleteGoal(
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/goals/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed_at: new Date().toISOString() }),
-      });
+      try {
+        const response = await fetch(`/api/goals/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ completed_at: new Date().toISOString() }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error?.message || 'Failed to complete goal');
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          const error = new Error(errorData.error?.message || 'Failed to complete goal');
+          logError(error, {
+            operation: 'completeGoal',
+            metadata: { goalId: id, status: response.status },
+          });
+          throw error;
+        }
+
+        const result: ApiResponse<Goal> = await response.json();
+
+        if (result.error) {
+          const error = new Error(result.error.message);
+          logError(error, {
+            operation: 'completeGoal',
+            metadata: { goalId: id, apiError: result.error },
+          });
+          throw error;
+        }
+
+        if (!result.data) {
+          const error = new Error('Failed to complete goal');
+          logError(error, {
+            operation: 'completeGoal',
+            metadata: { goalId: id },
+          });
+          throw error;
+        }
+
+        return result.data;
+      } catch (error) {
+        if (!(error instanceof Error && error.message.includes('Failed to complete goal'))) {
+          logError(error, {
+            operation: 'completeGoal',
+            metadata: { goalId: id },
+          });
+        }
+        throw error;
       }
-
-      const result: ApiResponse<Goal> = await response.json();
-
-      if (result.error) {
-        throw new Error(result.error.message);
-      }
-
-      if (!result.data) {
-        throw new Error('Failed to complete goal');
-      }
-
-      return result.data;
     },
     onMutate: async (id): Promise<CompleteGoalContext> => {
       await queryClient.cancelQueries({ queryKey: queryKeys.goals.detail(id) });
@@ -501,28 +674,53 @@ export function useUncompleteGoal(
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/goals/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed_at: null }),
-      });
+      try {
+        const response = await fetch(`/api/goals/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ completed_at: null }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error?.message || 'Failed to uncomplete goal');
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          const error = new Error(errorData.error?.message || 'Failed to uncomplete goal');
+          logError(error, {
+            operation: 'uncompleteGoal',
+            metadata: { goalId: id, status: response.status },
+          });
+          throw error;
+        }
+
+        const result: ApiResponse<Goal> = await response.json();
+
+        if (result.error) {
+          const error = new Error(result.error.message);
+          logError(error, {
+            operation: 'uncompleteGoal',
+            metadata: { goalId: id, apiError: result.error },
+          });
+          throw error;
+        }
+
+        if (!result.data) {
+          const error = new Error('Failed to uncomplete goal');
+          logError(error, {
+            operation: 'uncompleteGoal',
+            metadata: { goalId: id },
+          });
+          throw error;
+        }
+
+        return result.data;
+      } catch (error) {
+        if (!(error instanceof Error && error.message.includes('Failed to uncomplete goal'))) {
+          logError(error, {
+            operation: 'uncompleteGoal',
+            metadata: { goalId: id },
+          });
+        }
+        throw error;
       }
-
-      const result: ApiResponse<Goal> = await response.json();
-
-      if (result.error) {
-        throw new Error(result.error.message);
-      }
-
-      if (!result.data) {
-        throw new Error('Failed to uncomplete goal');
-      }
-
-      return result.data;
     },
     onSettled: (goal) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.goals.all });

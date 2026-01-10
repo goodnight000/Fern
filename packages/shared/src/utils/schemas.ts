@@ -73,16 +73,12 @@ const nonEmptyTrimmedString = (minLength = 1, maxLength: number) =>
 const optionalTrimmedString = (maxLength: number) =>
   z
     .string()
+    .max(maxLength, { message: `Must be at most ${maxLength} characters` })
     .transform((val) => {
       const sanitized = sanitizeUserInput(val);
       return sanitized === '' ? undefined : sanitized;
     })
-    .pipe(
-      z
-        .string()
-        .max(maxLength, { message: `Must be at most ${maxLength} characters` })
-        .optional()
-    );
+    .optional();
 
 // =============================================================================
 // ENUM SCHEMAS
@@ -464,16 +460,12 @@ export const ContactQuerySchema = z.object({
   /** Search string for name matching */
   search: z
     .string()
+    .max(255, { message: 'Search query must be at most 255 characters' })
     .transform((val) => {
       const sanitized = sanitizeUserInput(val);
       return sanitized === '' ? undefined : sanitized;
     })
-    .pipe(
-      z
-        .string()
-        .max(255, { message: 'Search query must be at most 255 characters' })
-        .optional()
-    ),
+    .optional(),
   /** Maximum number of contacts to return (1-100, default: 50) */
   limit: z
     .coerce

@@ -65,3 +65,25 @@ export {
   authQueryKey,
   type AuthUser,
 } from './use-auth';
+
+// Completion celebration hooks - Haptics, sound, and streak tracking
+export {
+  useCompletionCelebration,
+  useStreakDisplay,
+  type CompletionStreak,
+  type CompletionCelebrationOptions,
+  type UseCompletionCelebrationReturn,
+} from './use-completion-celebration';
+
+// Domain hooks - CRUD operations for goal domains
+export {
+  useDomains,
+  useDomain,
+  useCreateDomain,
+  useUpdateDomain,
+  useDeleteDomain,
+  domainQueryKeys,
+  type Domain,
+  type CreateDomainRequest,
+  type UpdateDomainRequest,
+} from './use-domains';

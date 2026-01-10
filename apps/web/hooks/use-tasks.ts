@@ -13,6 +13,12 @@ import type {
   TaskFilters,
 } from '@fern/shared';
 import { queryKeys } from '@/components/providers';
+import { createErrorTracker } from '@/lib/error-tracking';
+
+/**
+ * Scoped error tracker for task-related operations
+ */
+const logError = createErrorTracker('use-tasks');
 
 /**
  * API helper functions for tasks
@@ -31,142 +37,301 @@ async function fetchTasks(filters?: TaskFilters): Promise<Task[]> {
   }
 
   const url = `/api/tasks${params.toString() ? `?${params.toString()}` : ''}`;
-  const response = await fetch(url);
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch tasks');
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch tasks');
+      logError(error, {
+        operation: 'fetchTasks',
+        metadata: { filters, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task[]> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchTasks',
+        metadata: { filters, apiError: result.error },
+      });
+      throw error;
+    }
+
+    return result.data ?? [];
+  } catch (error) {
+    // Only log if not already logged (network errors, etc.)
+    if (!(error instanceof Error && error.message.includes('Failed to fetch tasks'))) {
+      logError(error, {
+        operation: 'fetchTasks',
+        metadata: { filters },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task[]> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  return result.data ?? [];
 }
 
 async function fetchTask(id: string): Promise<Task> {
-  const response = await fetch(`/api/tasks/${id}`);
+  try {
+    const response = await fetch(`/api/tasks/${id}`);
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch task');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch task');
+      logError(error, {
+        operation: 'fetchTask',
+        metadata: { taskId: id, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchTask',
+        metadata: { taskId: id, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Task not found');
+      logError(error, {
+        operation: 'fetchTask',
+        metadata: { taskId: id },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && (
+      error.message.includes('Failed to fetch task') ||
+      error.message === 'Task not found'
+    ))) {
+      logError(error, {
+        operation: 'fetchTask',
+        metadata: { taskId: id },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Task not found');
-  }
-
-  return result.data;
 }
 
 async function fetchTodayTasks(): Promise<Task[]> {
-  const response = await fetch('/api/tasks/today');
+  try {
+    const response = await fetch('/api/tasks/today');
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to fetch today tasks');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to fetch today tasks');
+      logError(error, {
+        operation: 'fetchTodayTasks',
+        metadata: { status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task[]> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'fetchTodayTasks',
+        metadata: { apiError: result.error },
+      });
+      throw error;
+    }
+
+    return result.data ?? [];
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to fetch today tasks'))) {
+      logError(error, {
+        operation: 'fetchTodayTasks',
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task[]> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  return result.data ?? [];
 }
 
 async function createTask(data: CreateTaskRequest): Promise<Task> {
-  const response = await fetch('/api/tasks', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch('/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to create task');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to create task');
+      logError(error, {
+        operation: 'createTask',
+        metadata: { taskData: data, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'createTask',
+        metadata: { taskData: data, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Failed to create task');
+      logError(error, {
+        operation: 'createTask',
+        metadata: { taskData: data },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to create task'))) {
+      logError(error, {
+        operation: 'createTask',
+        metadata: { taskData: data },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Failed to create task');
-  }
-
-  return result.data;
 }
 
 async function updateTask(id: string, data: UpdateTaskRequest): Promise<Task> {
-  const response = await fetch(`/api/tasks/${id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch(`/api/tasks/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to update task');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to update task');
+      logError(error, {
+        operation: 'updateTask',
+        metadata: { taskId: id, updateData: data, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'updateTask',
+        metadata: { taskId: id, updateData: data, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Failed to update task');
+      logError(error, {
+        operation: 'updateTask',
+        metadata: { taskId: id, updateData: data },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to update task'))) {
+      logError(error, {
+        operation: 'updateTask',
+        metadata: { taskId: id, updateData: data },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Failed to update task');
-  }
-
-  return result.data;
 }
 
 async function deleteTask(id: string): Promise<void> {
-  const response = await fetch(`/api/tasks/${id}`, {
-    method: 'DELETE',
-  });
+  try {
+    const response = await fetch(`/api/tasks/${id}`, {
+      method: 'DELETE',
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to delete task');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to delete task');
+      logError(error, {
+        operation: 'deleteTask',
+        metadata: { taskId: id, status: response.status },
+      });
+      throw error;
+    }
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to delete task'))) {
+      logError(error, {
+        operation: 'deleteTask',
+        metadata: { taskId: id },
+      });
+    }
+    throw error;
   }
 }
 
 async function completeTask(id: string): Promise<Task> {
-  const response = await fetch(`/api/tasks/${id}/complete`, {
-    method: 'POST',
-  });
+  try {
+    const response = await fetch(`/api/tasks/${id}/complete`, {
+      method: 'POST',
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error?.message || 'Failed to complete task');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error?.message || 'Failed to complete task');
+      logError(error, {
+        operation: 'completeTask',
+        metadata: { taskId: id, status: response.status },
+      });
+      throw error;
+    }
+
+    const result: ApiResponse<Task> = await response.json();
+
+    if (result.error) {
+      const error = new Error(result.error.message);
+      logError(error, {
+        operation: 'completeTask',
+        metadata: { taskId: id, apiError: result.error },
+      });
+      throw error;
+    }
+
+    if (!result.data) {
+      const error = new Error('Failed to complete task');
+      logError(error, {
+        operation: 'completeTask',
+        metadata: { taskId: id },
+      });
+      throw error;
+    }
+
+    return result.data;
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('Failed to complete task'))) {
+      logError(error, {
+        operation: 'completeTask',
+        metadata: { taskId: id },
+      });
+    }
+    throw error;
   }
-
-  const result: ApiResponse<Task> = await response.json();
-
-  if (result.error) {
-    throw new Error(result.error.message);
-  }
-
-  if (!result.data) {
-    throw new Error('Failed to complete task');
-  }
-
-  return result.data;
 }
 
 /**
@@ -369,19 +534,73 @@ interface CompleteTaskContext {
 }
 
 /**
+ * Return type for useCompleteTask hook with isPending helpers
+ */
+export interface UseCompleteTaskResult {
+  /** The mutation function - call with task ID to complete */
+  mutate: (taskId: string) => void;
+  /** Async version of mutate that returns a promise */
+  mutateAsync: (taskId: string) => Promise<Task>;
+  /** Whether any completion is currently in progress */
+  isPending: boolean;
+  /** The task ID currently being completed (if any) */
+  pendingTaskId: string | undefined;
+  /** Check if a specific task ID is currently being completed */
+  isTaskPending: (taskId: string) => boolean;
+  /** Whether the last mutation resulted in an error */
+  isError: boolean;
+  /** The error from the last failed mutation */
+  error: Error | null;
+  /** Whether the last mutation was successful */
+  isSuccess: boolean;
+  /** Reset the mutation state */
+  reset: () => void;
+}
+
+/**
  * Hook to complete a task with optimistic updates
  *
  * This provides instant UI feedback when marking tasks complete,
  * with automatic rollback if the server request fails.
  *
+ * ## Usage Pattern for Visual Feedback
+ *
+ * Components should use the `isPending` and `isTaskPending` helpers to show
+ * visual feedback during the completion operation. This prevents UI flicker
+ * during optimistic updates by providing clear pending states.
+ *
+ * @example
+ * ```tsx
+ * function TaskItem({ task }: { task: Task }) {
+ *   const { mutate: completeTask, isTaskPending } = useCompleteTask();
+ *   const isPending = isTaskPending(task.id);
+ *
+ *   return (
+ *     <div className={cn(isPending && 'opacity-70 pointer-events-none')}>
+ *       <Checkbox
+ *         checked={!!task.completed_at}
+ *         disabled={isPending}
+ *         onChange={() => completeTask(task.id)}
+ *         className={cn(isPending && 'animate-pulse')}
+ *       />
+ *       <span className={cn(isPending && 'text-text-muted')}>
+ *         {task.title}
+ *       </span>
+ *       {isPending && <Loader2 className="animate-spin h-4 w-4" />}
+ *     </div>
+ *   );
+ * }
+ * ```
+ *
  * @param options - Additional mutation options
+ * @returns Mutation object with isPending helpers for visual feedback
  */
 export function useCompleteTask(
   options?: UseMutationOptions<Task, Error, string, CompleteTaskContext>
-) {
+): UseCompleteTaskResult {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: completeTask,
     onMutate: async (id): Promise<CompleteTaskContext> => {
       // Cancel any outgoing refetches
@@ -459,6 +678,21 @@ export function useCompleteTask(
     },
     ...options,
   });
+
+  // Extract the pending task ID from the mutation variables
+  const pendingTaskId = mutation.isPending ? mutation.variables : undefined;
+
+  return {
+    mutate: mutation.mutate,
+    mutateAsync: mutation.mutateAsync,
+    isPending: mutation.isPending,
+    pendingTaskId,
+    isTaskPending: (taskId: string) => mutation.isPending && mutation.variables === taskId,
+    isError: mutation.isError,
+    error: mutation.error,
+    isSuccess: mutation.isSuccess,
+    reset: mutation.reset,
+  };
 }
 
 /**
@@ -481,29 +715,54 @@ export function useUncompleteTask(
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // We need to PATCH the task to set completed_at to null
-      const response = await fetch(`/api/tasks/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed_at: null }),
-      });
+      try {
+        // We need to PATCH the task to set completed_at to null
+        const response = await fetch(`/api/tasks/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ completed_at: null }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error?.message || 'Failed to uncomplete task');
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          const error = new Error(errorData.error?.message || 'Failed to uncomplete task');
+          logError(error, {
+            operation: 'uncompleteTask',
+            metadata: { taskId: id, status: response.status },
+          });
+          throw error;
+        }
+
+        const result: ApiResponse<Task> = await response.json();
+
+        if (result.error) {
+          const error = new Error(result.error.message);
+          logError(error, {
+            operation: 'uncompleteTask',
+            metadata: { taskId: id, apiError: result.error },
+          });
+          throw error;
+        }
+
+        if (!result.data) {
+          const error = new Error('Failed to uncomplete task');
+          logError(error, {
+            operation: 'uncompleteTask',
+            metadata: { taskId: id },
+          });
+          throw error;
+        }
+
+        return result.data;
+      } catch (error) {
+        if (!(error instanceof Error && error.message.includes('Failed to uncomplete task'))) {
+          logError(error, {
+            operation: 'uncompleteTask',
+            metadata: { taskId: id },
+          });
+        }
+        throw error;
       }
-
-      const result: ApiResponse<Task> = await response.json();
-
-      if (result.error) {
-        throw new Error(result.error.message);
-      }
-
-      if (!result.data) {
-        throw new Error('Failed to uncomplete task');
-      }
-
-      return result.data;
     },
     onMutate: async (id): Promise<UncompleteTaskContext> => {
       // Cancel outgoing refetches
@@ -558,6 +817,36 @@ export function useUncompleteTask(
 /**
  * Hook that provides all task-related queries and mutations
  * Useful when you need access to multiple task operations in one component
+ *
+ * @example
+ * ```tsx
+ * function TaskList() {
+ *   const {
+ *     tasks,
+ *     completeTask,
+ *     isTaskCompletePending,
+ *     isMutating
+ *   } = useTaskOperations();
+ *
+ *   return (
+ *     <ul>
+ *       {tasks.data?.map(task => (
+ *         <li
+ *           key={task.id}
+ *           className={cn(isTaskCompletePending(task.id) && 'opacity-70')}
+ *         >
+ *           <button
+ *             onClick={() => completeTask.mutate(task.id)}
+ *             disabled={isTaskCompletePending(task.id)}
+ *           >
+ *             {task.title}
+ *           </button>
+ *         </li>
+ *       ))}
+ *     </ul>
+ *   );
+ * }
+ * ```
  */
 export function useTaskOperations() {
   const tasks = useTasks();
@@ -586,5 +875,10 @@ export function useTaskOperations() {
       deleteTaskMutation.isPending ||
       completeTaskMutation.isPending ||
       uncompleteTaskMutation.isPending,
+    /**
+     * Check if a specific task is currently being completed.
+     * Use this for visual feedback on individual task items.
+     */
+    isTaskCompletePending: completeTaskMutation.isTaskPending,
   };
 }

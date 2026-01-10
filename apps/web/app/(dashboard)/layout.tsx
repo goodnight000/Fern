@@ -6,6 +6,8 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { RightPanelContext } from '@/components/layout/RightPanelContext';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
+import { useUIStore } from '@/stores/ui-store';
 import { cn } from '@/lib/utils';
 
 export default function DashboardLayout({
@@ -15,22 +17,19 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
 
-  // State
+  // Use Zustand store for sidebar collapsed state (handles hydration safely via persist middleware)
+  const sidebarCollapsed = useUIStore((state) => state.sidebarCollapsed);
+  const setSidebarCollapsed = useUIStore((state) => state.setSidebarCollapsed);
+
+  // Local state for mobile sidebar and right panel (no persistence needed)
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [rightPanel, setRightPanel] = React.useState<React.ReactNode | null>(null);
 
-  // Persist sidebar collapsed state
+  // Track hydration to prevent flash of incorrect sidebar state
+  const [isHydrated, setIsHydrated] = React.useState(false);
   React.useEffect(() => {
-    const stored = localStorage.getItem('fern-sidebar-collapsed');
-    if (stored !== null) {
-      setSidebarCollapsed(stored === 'true');
-    }
+    setIsHydrated(true);
   }, []);
-
-  React.useEffect(() => {
-    localStorage.setItem('fern-sidebar-collapsed', String(sidebarCollapsed));
-  }, [sidebarCollapsed]);
 
   // Close mobile sidebar on route change
   React.useEffect(() => {
@@ -49,7 +48,8 @@ export default function DashboardLayout({
   }, []);
 
   // Calculate sidebar width for responsive layout
-  const sidebarWidth = sidebarCollapsed ? 64 : 260;
+  // Use default expanded width during SSR/hydration to prevent layout shift
+  const sidebarWidth = isHydrated && sidebarCollapsed ? 64 : 260;
 
   const rightPanelContextValue = React.useMemo(
     () => ({ rightPanel, setRightPanel }),
@@ -91,11 +91,8 @@ export default function DashboardLayout({
           )}
         >
           <Sidebar
-            user={userData}
-            collapsed={sidebarCollapsed}
+            collapsed={isHydrated ? sidebarCollapsed : false}
             onCollapsedChange={setSidebarCollapsed}
-            onLogout={handleLogout}
-            isLoggingOut={isLoggingOut}
             className="h-full"
           />
         </div>
@@ -129,7 +126,9 @@ export default function DashboardLayout({
               tabIndex={-1}
             >
               <div className="mx-auto max-w-lg w-full">
-                {children}
+                <ErrorBoundary>
+                  {children}
+                </ErrorBoundary>
               </div>
             </main>
 

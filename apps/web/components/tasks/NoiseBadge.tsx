@@ -15,6 +15,11 @@ export interface NoiseBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
    * - 'count': Optimized for displaying numeric counts
    */
   variant?: 'default' | 'count';
+  /**
+   * Accessible label for the badge, useful for count variant.
+   * @example "3 deferred tasks"
+   */
+  'aria-label'?: string;
 }
 
 /**
@@ -30,18 +35,25 @@ export interface NoiseBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * ```
  */
 const NoiseBadge = React.forwardRef<HTMLSpanElement, NoiseBadgeProps>(
-  ({ className, children, variant = 'default', ...props }, ref) => {
+  ({ className, children, variant = 'default', 'aria-label': ariaLabel, ...props }, ref) => {
+    // Generate default aria-label for count variant
+    const defaultAriaLabel = variant === 'count' && typeof children === 'number'
+      ? `${children} deferred task${children === 1 ? '' : 's'}`
+      : undefined;
+
     return (
       <span
         ref={ref}
+        role="status"
+        aria-label={ariaLabel ?? defaultAriaLabel}
         className={cn(
           // Base styles matching design system
           'inline-flex items-center justify-center',
-          'rounded-full', // --radius-full
+          'rounded-full', // --radius-full (pill shape)
           'px-2.5 py-1', // 4px 10px as specified
           'text-[11px] font-medium', // 11px, weight 500
-          'uppercase tracking-wider', // text-transform: uppercase with tracking
-          'select-none',
+          'uppercase tracking-wider', // text-transform: uppercase with letter-spacing: 0.04em
+          'select-none whitespace-nowrap',
           // Noise colors from CSS variables
           'bg-[var(--noise-bg)]',
           'text-[var(--noise-text)]',

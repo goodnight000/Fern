@@ -26,6 +26,12 @@ export const metadata: Metadata = {
     description: 'Psychology-powered task intelligence for meaningful productivity',
     type: 'website',
   },
+  // Viewport configuration - allows zooming for accessibility (no maximum-scale or user-scalable=no)
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    // Note: Do NOT set maximum-scale=1 or user-scalable=no as these prevent zooming for users with low vision
+  },
 };
 
 // Theme script content - generated at build time, contains only safe hardcoded values

@@ -13,11 +13,11 @@ interface NavItemConfig {
 }
 
 const mobileNavItems: NavItemConfig[] = [
-  { href: '/dashboard', label: 'Today', icon: Home },
-  { href: '/dashboard/goals', label: 'Goals', icon: Target },
-  { href: '/dashboard/chat', label: 'Chat', icon: MessageSquare },
-  { href: '/dashboard/network', label: 'Network', icon: Users },
-  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+  { href: '/today', label: 'Today', icon: Home },
+  { href: '/goals', label: 'Goals', icon: Target },
+  { href: '/chat', label: 'Chat', icon: MessageSquare },
+  { href: '/network', label: 'Network', icon: Users },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export interface MobileNavProps {
@@ -39,8 +39,8 @@ export function MobileNav({ className }: MobileNavProps) {
       <ul className="flex items-center justify-around h-16 px-2">
         {mobileNavItems.map((item) => {
           const isActive =
-            item.href === '/dashboard'
-              ? pathname === '/dashboard'
+            item.href === '/today'
+              ? pathname === '/today' || pathname === '/'
               : pathname.startsWith(item.href);
 
           return (

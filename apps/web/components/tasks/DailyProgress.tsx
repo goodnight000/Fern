@@ -44,8 +44,6 @@ function calculateProgressStats(tasks: Task[]): ProgressStats {
 // SVG constants for circular progress
 const CIRCLE_SIZE = 120;
 const STROKE_WIDTH = 8;
-const RADIUS = (CIRCLE_SIZE - STROKE_WIDTH) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /**
  * Props for CircularProgress component
@@ -89,9 +87,6 @@ function CircularProgress({
 
   // Calculate stroke dash offset for progress
   const primaryOffset = circumference - (primaryPercent / 100) * circumference;
-  const secondaryOffset = secondaryPercent !== undefined
-    ? circumference - (secondaryPercent / 100) * circumference
-    : circumference;
 
   // Inner ring dimensions (slightly smaller)
   const innerStrokeWidth = strokeWidth * 0.6;
@@ -340,7 +335,7 @@ export function DailyProgress({
         {variant === 'circular' && (
           <CircularProgress
             primaryPercent={0}
-            secondaryPercent={showSignalBreakdown ? 0 : undefined}
+            {...(showSignalBreakdown && { secondaryPercent: 0 })}
             size={size}
             animate={false}
           >
@@ -370,7 +365,7 @@ export function DailyProgress({
 
         <CircularProgress
           primaryPercent={stats.overallPercent}
-          secondaryPercent={showSignalBreakdown ? stats.signalPercent : undefined}
+          {...(showSignalBreakdown && { secondaryPercent: stats.signalPercent })}
           size={size}
           animate={animate}
         >

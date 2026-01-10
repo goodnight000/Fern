@@ -21,6 +21,12 @@ const DOPAMINE_SHORTCUTS: Record<string, { tag: DopamineTag; label: string; icon
 };
 
 /**
+ * Validation constants for task title input
+ */
+const TITLE_MAX_LENGTH = 500;
+const TITLE_WARNING_THRESHOLD = 450; // Show character count when approaching limit
+
+/**
  * Parses the input text to extract dopamine tag shortcuts
  * Returns the cleaned title and any detected dopamine tag
  */
@@ -96,12 +102,14 @@ export function QuickCapture({
   const [value, setValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [detectedTag, setDetectedTag] = useState<DopamineTag | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const createTaskMutation = useCreateTask({
     onSuccess: (task) => {
-      // Clear input on success
+      // Clear input and validation state on success
       setValue('');
       setDetectedTag(null);
+      setValidationError(null);
 
       // Show success toast
       toast({
@@ -140,20 +148,35 @@ export function QuickCapture({
     enableOnInputs: true,
   });
 
-  // Parse input for dopamine tags as user types
+  // Parse input for dopamine tags and validate as user types
   useEffect(() => {
-    const { dopamineTag } = parseTaskInput(value);
+    const { title, dopamineTag } = parseTaskInput(value);
     setDetectedTag(dopamineTag);
+
+    // Clear validation error when user starts typing valid input
+    if (title.length <= TITLE_MAX_LENGTH) {
+      setValidationError(null);
+    } else {
+      setValidationError(`Title must be ${TITLE_MAX_LENGTH} characters or less`);
+    }
   }, [value]);
+
+  // Computed values for character count display
+  const { title: parsedTitle } = parseTaskInput(value);
+  const titleLength = parsedTitle.length;
+  const showCharacterCount = titleLength >= TITLE_WARNING_THRESHOLD || titleLength > TITLE_MAX_LENGTH;
+  const isOverLimit = titleLength > TITLE_MAX_LENGTH;
+  const charactersRemaining = TITLE_MAX_LENGTH - titleLength;
 
   const handleSubmit = useCallback(
     async (e?: React.FormEvent) => {
       e?.preventDefault();
 
-      const { title, dopamineTag } = parseTaskInput(value);
+      const { title } = parseTaskInput(value);
 
       // Validate non-empty
       if (!title.trim()) {
+        setValidationError('Please enter a task title');
         toast({
           title: 'Task title required',
           description: 'Please enter a task title',
@@ -162,10 +185,24 @@ export function QuickCapture({
         return;
       }
 
+      // Validate maximum length
+      if (title.length > TITLE_MAX_LENGTH) {
+        setValidationError(`Title must be ${TITLE_MAX_LENGTH} characters or less. Currently ${title.length} characters.`);
+        toast({
+          title: 'Title too long',
+          description: `Task titles must be ${TITLE_MAX_LENGTH} characters or less. Please shorten your title.`,
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Clear any validation errors before submitting
+      setValidationError(null);
+
       // Create the task
       createTaskMutation.mutate({
         title: title.trim(),
-        scheduled_date: defaultScheduledDate,
+        ...(defaultScheduledDate && { scheduled_date: defaultScheduledDate }),
       });
     },
     [value, createTaskMutation, defaultScheduledDate]
@@ -190,11 +227,9 @@ export function QuickCapture({
   }, []);
 
   // Get the detected tag config for display
-  const tagConfig = detectedTag ? DOPAMINE_SHORTCUTS[
-    Object.keys(DOPAMINE_SHORTCUTS).find(
-      (key) => DOPAMINE_SHORTCUTS[key].tag === detectedTag
-    ) || ''
-  ] : null;
+  const tagConfig = detectedTag
+    ? Object.values(DOPAMINE_SHORTCUTS).find((config) => config.tag === detectedTag) ?? null
+    : null;
 
   const isLoading = createTaskMutation.isPending;
 
@@ -220,7 +255,9 @@ export function QuickCapture({
           'shadow-inner',
           'transition-all duration-150',
           // Focus styles
-          isFocused && 'border-accent-primary shadow-glow',
+          isFocused && !validationError && 'border-accent-primary shadow-glow',
+          // Validation error styles
+          validationError && 'border-red-500 focus-within:border-red-500',
           // Loading state
           isLoading && 'opacity-70 pointer-events-none'
         )}
@@ -243,9 +280,15 @@ export function QuickCapture({
           )}
         </div>
 
+        {/* Visually hidden label for accessibility */}
+        <label htmlFor="quick-capture-input" className="sr-only">
+          Quick capture task input. Press N to focus. Use !r for rewarding, !g for grind, !q for quick win, !d for deep work
+        </label>
+
         {/* Input field */}
         <input
           ref={inputRef}
+          id="quick-capture-input"
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -255,16 +298,22 @@ export function QuickCapture({
           placeholder={displayPlaceholder}
           disabled={isLoading}
           autoFocus={autoFocus}
+          maxLength={TITLE_MAX_LENGTH + 50} // Allow slight overflow to show error gracefully
           className={cn(
             'flex-1 min-w-0',
             'bg-transparent',
             'text-[15px] text-text-primary',
             'placeholder:text-text-muted',
             'border-0 outline-none focus:outline-none focus:ring-0',
-            'disabled:cursor-not-allowed'
+            'disabled:cursor-not-allowed',
+            isOverLimit && 'text-red-500'
           )}
-          aria-label="Quick capture task input"
-          aria-describedby={showShortcutHint ? 'quick-capture-hint' : undefined}
+          aria-invalid={!!validationError}
+          aria-describedby={cn(
+            showShortcutHint && 'quick-capture-hint',
+            validationError && 'quick-capture-error',
+            showCharacterCount && 'quick-capture-char-count'
+          ) || undefined}
         />
 
         {/* Detected dopamine tag indicator */}
@@ -285,11 +334,25 @@ export function QuickCapture({
           </div>
         )}
 
+        {/* Character count indicator (visible when approaching limit) */}
+        {showCharacterCount && (
+          <span
+            id="quick-capture-char-count"
+            className={cn(
+              'flex-shrink-0 text-xs tabular-nums',
+              isOverLimit ? 'text-red-500 font-medium' : 'text-text-muted'
+            )}
+            aria-live="polite"
+          >
+            {charactersRemaining}
+          </span>
+        )}
+
         {/* Submit button (visible on focus or when there's content) */}
         {(isFocused || value.trim()) && !isLoading && (
           <button
             type="submit"
-            disabled={!value.trim() || isLoading}
+            disabled={!value.trim() || isLoading || isOverLimit}
             className={cn(
               'flex-shrink-0',
               'px-3 py-1.5 rounded',
@@ -307,8 +370,22 @@ export function QuickCapture({
         )}
       </div>
 
-      {/* Keyboard shortcut hints (visible on focus) */}
-      {showShortcutHint && isFocused && (
+      {/* Validation error message */}
+      {validationError && (
+        <div
+          id="quick-capture-error"
+          role="alert"
+          className={cn(
+            'mt-1.5 text-xs text-red-500',
+            'animate-fade-in'
+          )}
+        >
+          {validationError}
+        </div>
+      )}
+
+      {/* Keyboard shortcut hints (visible on focus, hidden when there's an error) */}
+      {showShortcutHint && isFocused && !validationError && (
         <div
           id="quick-capture-hint"
           className={cn(
@@ -353,11 +430,11 @@ export function QuickCaptureCompact({
 }: Pick<QuickCaptureProps, 'className' | 'onTaskCreated' | 'defaultScheduledDate'>) {
   return (
     <QuickCapture
-      className={className}
       placeholder="Add task..."
       showShortcutHint={false}
-      onTaskCreated={onTaskCreated}
-      defaultScheduledDate={defaultScheduledDate}
+      {...(className !== undefined && { className })}
+      {...(onTaskCreated !== undefined && { onTaskCreated })}
+      {...(defaultScheduledDate !== undefined && { defaultScheduledDate })}
     />
   );
 }

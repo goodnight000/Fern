@@ -668,17 +668,16 @@ describe('Contacts API - CRUD Operations', () => {
     it('should soft delete contact by setting archived_at', async () => {
       const mockClient = createMockSupabaseClient();
 
-      // Create a chain that properly handles both .eq() calls
-      let eqCallCount = 0;
+      // Create a chain that properly handles both .eq() calls and .select().single()
+      const deletedContactData = {
+        ...sampleContact,
+        archived_at: expect.any(String),
+      };
       const mockBuilder = {
         update: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockImplementation(() => {
-          eqCallCount++;
-          if (eqCallCount >= 2) {
-            return Promise.resolve({ error: null });
-          }
-          return mockBuilder;
-        }),
+        eq: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: deletedContactData, error: null }),
       };
 
       mockClient.from.mockReturnValue(mockBuilder as any);
@@ -718,17 +717,16 @@ describe('Contacts API - CRUD Operations', () => {
     it('should not delete contacts from other users (RLS)', async () => {
       const mockClient = createMockSupabaseClient();
 
-      // Create a chain that properly handles both .eq() calls
-      let eqCallCount = 0;
+      // Create a chain that properly handles both .eq() calls and .select().single()
+      const deletedContactData = {
+        ...sampleContact,
+        archived_at: expect.any(String),
+      };
       const mockBuilder = {
         update: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockImplementation(() => {
-          eqCallCount++;
-          if (eqCallCount >= 2) {
-            return Promise.resolve({ error: null });
-          }
-          return mockBuilder;
-        }),
+        eq: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: deletedContactData, error: null }),
       };
 
       mockClient.from.mockReturnValue(mockBuilder as any);
@@ -981,9 +979,16 @@ describe('Contacts API - Interaction Logging', () => {
     const interactionBuilder = createMockQueryBuilder(sampleInteraction);
 
     // Mock contact update
+    const updatedContactData = {
+      ...sampleContact,
+      last_interaction_at: expect.any(String),
+      relationship_strength: 0.6,
+    };
     const updateBuilder = {
       update: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ error: null }),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: updatedContactData, error: null }),
     };
 
     let callCount = 0;
@@ -1029,9 +1034,16 @@ describe('Contacts API - Interaction Logging', () => {
 
     const contactBuilder = createMockQueryBuilder(highStrengthContact);
     const interactionBuilder = createMockQueryBuilder(sampleInteraction);
+    const updatedContactData = {
+      ...highStrengthContact,
+      last_interaction_at: expect.any(String),
+      relationship_strength: 1.0,
+    };
     const updateBuilder = {
       update: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ error: null }),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: updatedContactData, error: null }),
     };
 
     let callCount = 0;
@@ -1068,9 +1080,16 @@ describe('Contacts API - Interaction Logging', () => {
 
     const contactBuilder = createMockQueryBuilder(nullStrengthContact);
     const interactionBuilder = createMockQueryBuilder(sampleInteraction);
+    const updatedContactData = {
+      ...nullStrengthContact,
+      last_interaction_at: expect.any(String),
+      relationship_strength: 0.1,
+    };
     const updateBuilder = {
       update: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ error: null }),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: updatedContactData, error: null }),
     };
 
     let callCount = 0;
@@ -1126,9 +1145,16 @@ describe('Contacts API - Interaction Logging', () => {
 
       const contactBuilder = createMockQueryBuilder(sampleContact);
       const interactionBuilder = createMockQueryBuilder({ ...sampleInteraction, interaction_type: type });
+      const updatedContactData = {
+        ...sampleContact,
+        last_interaction_at: expect.any(String),
+        relationship_strength: 0.6,
+      };
       const updateBuilder = {
         update: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockResolvedValue({ error: null }),
+        eq: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: updatedContactData, error: null }),
       };
 
       let callCount = 0;
@@ -1218,9 +1244,16 @@ describe('Contacts API - Interaction Logging', () => {
 
     const contactBuilder = createMockQueryBuilder(sampleContact);
     const interactionBuilder = createMockQueryBuilder({ ...sampleInteraction, follow_up_needed: false });
+    const updatedContactData = {
+      ...sampleContact,
+      last_interaction_at: expect.any(String),
+      relationship_strength: 0.6,
+    };
     const updateBuilder = {
       update: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ error: null }),
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({ data: updatedContactData, error: null }),
     };
 
     let callCount = 0;

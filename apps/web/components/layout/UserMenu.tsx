@@ -162,6 +162,10 @@ export function UserMenu({ collapsed = false, className }: UserMenuProps) {
           'bg-bg-overlay border-border-default',
           'shadow-lg'
         )}
+        // Radix DropdownMenu handles focus management by default:
+        // - onOpenAutoFocus: Focus moves to first focusable item when opened
+        // - onCloseAutoFocus: Focus returns to trigger when closed
+        // No custom handlers needed as Radix provides accessible defaults
       >
         {/* User info header */}
         <DropdownMenuLabel className="font-normal">
@@ -180,7 +184,7 @@ export function UserMenu({ collapsed = false, className }: UserMenuProps) {
         {/* Profile link */}
         <DropdownMenuItem asChild>
           <Link
-            href="/dashboard/profile"
+            href="/settings"
             className={cn(
               'flex items-center gap-2 cursor-pointer',
               'text-text-secondary hover:text-text-primary',
@@ -195,7 +199,7 @@ export function UserMenu({ collapsed = false, className }: UserMenuProps) {
         {/* Settings link */}
         <DropdownMenuItem asChild>
           <Link
-            href="/dashboard/settings"
+            href="/settings"
             className={cn(
               'flex items-center gap-2 cursor-pointer',
               'text-text-secondary hover:text-text-primary',
