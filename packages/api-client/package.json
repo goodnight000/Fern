@@ -26,11 +26,11 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0",
+    "@supabase/supabase-js": "^2.98.0",
     "@fern/shared": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
-    "vitest": "^2.1.8"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }
